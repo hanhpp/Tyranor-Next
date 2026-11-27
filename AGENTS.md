@@ -1,782 +1,782 @@
 # Repository Guidelines
 
-本文档是 AI Agent 在本项目内开发时必须遵循的统一规范。新增或修改代码前请先阅读，与既有实现保持一致。
+This document is a unified specification that the AI ​​Agent must follow when developing within this project. Please read it before adding or modifying code to keep it consistent with the existing implementation.
 
-> 领域术语：项目核心概念（引擎/游戏库/设置/封面/存档/界面规范等）的权威定义见 `CONTEXT.md`（仓库根目录）。开发与代码评审时若涉及上述领域词汇，以 `CONTEXT.md` 中的术语与 `_Avoid_` 意见为准，避免引入异名同义的新词。
+> Domain terminology: For the authoritative definition of the core concepts of the project (engine/game library/settings/cover/archive/interface specifications, etc.), see `CONTEXT.md` (warehouse root directory). If vocabulary in the above fields is involved during development and code review, the terms in `CONTEXT.md` and the opinions in `_Avoid_` shall prevail to avoid introducing new words with different names and synonyms.
 
-## 仓库导航与工作范围
+## Warehouse navigation and work scope
 
-- [ARCHITECTURE.md](ARCHITECTURE.md)：模块、进程、数据流、资源构建与已知架构偏差。
-- [SPEC.md](SPEC.md)：当前功能行为、兼容边界与回归验收项；设计方案不等于已实现功能。
-- [CONTRIBUTING.md](CONTRIBUTING.md)：Issue 与 PR 流程；[README.md](README.md) 为用户入口。
-- `app/src/main/java/com/tyranor/next/{core,ui,theme}`：业务能力、Compose 页面与主题；`app/schemas/` 保存 Room schema。
-- `engine/src/main/{java,cpp,assets,jniLibs,nativeplugins}`：宿主、JNI 桥、脚本及预编译运行库；`engine/rust/` 为 XP3 Rust 源码。
-- 两模块的 `src/test/` 放 JVM 回归；`engine/src/test/js/` 放 Web 桥测试；`app/src/androidTest/` 和 `app/src/releaseProbe/` 放设备测试。
-- `buildSrc/` 管理图形资源生成与校验，`tools/` 放本地工具，`.github/workflows/` 定义 CI；`docs/`、`.archify/` 保存专题说明与图表。
-- [docs/README.md](docs/README.md)：`docs/` 下的专题文档索引。
+- [ARCHITECTURE.md](ARCHITECTURE.md): Modules, processes, data flows, and resource construction deviate from known architectures.
+- [SPEC.md](SPEC.md): Current functional behavior, compatibility boundaries and regression acceptance items; the design solution does not equal the implemented function.
+- [CONTRIBUTING.md](CONTRIBUTING.md): Issue and PR process; [README.md](README.md) is the user entrance.
+- `app/src/main/java/com/tyranor/next/{core,ui,theme}`: Business capabilities, Compose pages and themes; `app/schemas/` Save Room schema.
+- `engine/src/main/{java,cpp,assets,jniLibs,nativeplugins}`: host, JNI bridge, script and precompiled runtime library; `engine/rust/` is XP3 Rust source code.
+- The two modules `src/test/` put JVM regression; `engine/src/test/js/` put Web bridge test; `app/src/androidTest/` and `app/src/releaseProbe/` put device test.
+- `buildSrc/` Manage graphics resource generation and verification, `tools/` put local tools, `.github/workflows/` define CI; `docs/`, `.archify/` save topic descriptions and charts.
+- [docs/README.md](docs/README.md): Index of topic documents under `docs/`.
 
-开始修改前检查 `git status --short`，保留已有工作；先读相关实现与调用方，再做最小必要修改。优先复用已有门面、错误类型和公共组件，遵循 KISS、YAGNI、DRY 与 SOLID，避免顺手重排无关代码。
+Check `git status --short` before starting to modify, keep existing work; read the relevant implementation and caller first, and then make the minimum necessary modifications. Prioritize reuse of existing facades, error types and public components, follow KISS, YAGNI, DRY and SOLID, and avoid rearranging irrelevant code.
 
-## 编码、命名与文档
+## Encoding, naming and documentation
 
-- 文件使用 UTF-8 无 BOM；Kotlin 遵循 `kotlin.code.style=official`，新增 Kotlin 代码通常使用四个空格缩进，已有文件保持局部风格，Gradle 配置也沿用所在文件格式。
-- 类型与 Composable 用 `PascalCase`，函数/属性用 `camelCase`，常量用 `UPPER_SNAKE_CASE`，包名小写；测试命名 `<Subject>Test.kt` / `.java`。
-- 用户可见文案同步维护两模块各自的 `values/`、`values-ja/`、`values-en/strings.xml`。运行 `python tools/check-hardcoded-ui-strings.py`；它不覆盖 Java 与注入 JS 的全部文案，后者须人工复核。
-- 当前未配置 ktlint、detekt 或覆盖率百分比门槛，不要宣称这些检查已通过；Android lint 与专项回归按改动范围执行。
-- 功能变更同步更新规格与 README，架构边界变化更新架构说明，术语变化更新 `CONTEXT.md`；维护 `CHANGELOG.md`；`README.zh-CN.md` 为中文版，同样同步更新。
+- The file uses UTF-8 without BOM; Kotlin follows `kotlin.code.style=official`. New Kotlin code is usually indented with four spaces. Existing files maintain local style, and Gradle configuration also inherits the file format.
+- Use `PascalCase` for types and Composable, `camelCase` for functions/properties, `UPPER_SNAKE_CASE` for constants, and lowercase package names; test naming `<Subject>Test.kt` / `.java`.
+- The user-visible copy synchronizes the maintenance of the respective `values/`, `values-ja/`, and `values-en/strings.xml` of the two modules. Run `python tools/check-hardcoded-ui-strings.py`; it does not cover all Java and injected JS copy, which requires manual review.
+- There are currently no ktlint, detekt, or coverage percentage thresholds configured, do not claim these checks passed; Android lint and dedicated regressions are performed on a per-change basis.
+- Specifications and README are updated simultaneously for function changes, architecture description is updated for architectural boundary changes, terminology changes are updated `CONTEXT.md`; Maintenance `CHANGELOG.md`; `README.zh-CN.md` is the Chinese version, which is also updated simultaneously.
 
-## Commit 与 Pull Request
+## Commit and Pull Request
 
-历史采用 `feat:`、`fix:`、`refactor(scope):`、`docs:`、`build:` 等类型前缀，描述语言并不统一；本次起新提交统一使用中文描述，类型前缀保持小写英文，例如 `docs: 澄清引擎启动边界`。每个提交聚焦一类修改。
+Historically, type prefixes such as `feat:`, `fix:`, `refactor(scope):`, `docs:`, and `build:` were used, and the description language was not uniform. From this time on, new submissions will use Chinese descriptions, and the type prefixes will remain in lowercase English, such as `docs: 澄清引擎启动边界`. Each commit focuses on a type of modification.
 
-PR 说明问题、最终行为、影响的引擎/页面、验证命令及结果，并关联对应 Issue（如 `Fixes #123`）。UI 改动附前后截图及相关手机/平板、深浅色场景；原生引擎改动附设备、系统、运行库身份与真实样本证据。明确未执行的检查，不把编译、合成夹具或静态哈希验证当作游戏兼容性验收。
+PR describes the problem, final behavior, affected engines/pages, verification commands and results, and associates the corresponding Issue (such as `Fixes #123`). UI changes are attached with before and after screenshots and related mobile phone/tablet, dark and light color scenes; native engine changes are attached with device, system, runtime identity and real sample evidence. Explicit checks that are not performed and do not consider compilation, synthesis fixtures, or static hash verification as game compatibility acceptance.
 
-## 文档工作流 Skills（docs/skills）
+## Document workflow Skills (docs/skills)
 
-项目内置三类文档工作流 skill（与全局用户级 skill 同名，以本仓库版本为准），用于打磨设计与沉淀领域知识：
+There are three types of document workflow skills built into the project (the same name as the global user-level skill, subject to this warehouse version), which are used to polish design and accumulate domain knowledge:
 
-| Skill | 位置 | 用途 |
+| Skill | Location | Purpose |
 | --- | --- | --- |
-| grilling | `docs/skills/grilling/SKILL.md` | 对计划/决策/想法进行逐轮质询，以「设计树 + 轮次」方式收敛到共享理解 |
-| grill-with-docs | `docs/skills/grill-with-docs/SKILL.md` | grilling 之上叠加文档产出：质询过程中同步落 ADR 与术语表 |
-| domain-modeling | `docs/skills/domain-modeling/SKILL.md` | 构建/打磨项目领域模型：维护 `CONTEXT.md` 术语表、撰写 ADR（格式见 `docs/skills/domain-modeling/CONTEXT-FORMAT.md` 与 `ADR-FORMAT.md`） |
+| grilling | `docs/skills/grilling/SKILL.md` | Questioning plans/decisions/ideas round by round, converging to shared understanding in a "design tree + round" manner |
+| grill-with-docs | `docs/skills/grill-with-docs/SKILL.md` | Document output superimposed on grilling: ADR and glossary are dropped simultaneously during the questioning process |
+| domain-modeling | `docs/skills/domain-modeling/SKILL.md` | Building/polishing project domain model: maintaining `CONTEXT.md` glossary, writing ADR (see `docs/skills/domain-modeling/CONTEXT-FORMAT.md` and `ADR-FORMAT.md` for format) |
 
-约束：
+Constraints:
 
-- **质询纪律**：grilling 类流程仅在用户明确要求「打磨/质询/审方案」时启用；round 间必须等待用户回答，不得自行代答或跳过 frontier。
-- **领域模型维护**：任何术语或领域决策的变更，须同步更新仓库根 `CONTEXT.md`；`CONTEXT.md` 只收项目特有术语（通用编程概念不得入表），定义保持一至两句。
-- **ADR 三门槛**：只有当某决策同时满足「难逆转、无上下文费解、真实取舍」三点时，才创建 `docs/adr/` 下的 ADR 并引用对应 `ADR-FORMAT.md`；不满足则跳过，不强行沉淀。
-- **文档与实践一致**：术语表或 ADR 与代码冲突时，以代码为事实源当场指出差异，而不是静默改写文档。
+- **Question Discipline**: The grilling process is only enabled when the user explicitly requests "polishing/questioning/reviewing the plan"; the user must wait for the user's answer during the round, and is not allowed to answer on his own behalf or skip the frontier.
+- **Domain Model Maintenance**: Any changes in terms or domain decisions must be updated simultaneously with the warehouse root `CONTEXT.md`; `CONTEXT.md` Only project-specific terms are accepted (general programming concepts are not allowed to be included in the table), and the definition remains one to two sentences.
+- **ADR Three Thresholds**: Only when a decision meets the three points of "difficult to reverse, uncontextual and inexplicable, and real trade-offs" at the same time, the ADR under `docs/adr/` will be created and referenced to the corresponding `ADR-FORMAT.md`; if it does not meet the requirements, it will be skipped and no forced settlement will be made.
+- **Documentation consistent with practice**: When a glossary or ADR conflicts with code, point out the difference on the spot, using the code as the source of truth, rather than silently rewriting the documentation.
 
-## 技术栈
+## Technology stack
 
 - Android Jetpack Compose + Material 3 + Miuix
 
-- Kotlin、Java 17、C++ JNI，XP3 使用 Rust；版本以 `gradle/libs.versions.toml` 和构建脚本为准。
+- Kotlin, Java 17, C++ JNI, XP3 using Rust; version as of `gradle/libs.versions.toml` and build scripts.
 
-- 底部导航结构：`app/src/main/java/com/tyranor/next/ui/main/MainScreen.kt`
+- Bottom navigation structure: `app/src/main/java/com/tyranor/next/ui/main/MainScreen.kt`
 
-- 页面按功能域归类到 `app/src/main/java/com/tyranor/next/ui/`
+- Pages are classified into `app/src/main/java/com/tyranor/next/ui/` by functional domain
 
-- 应用业务能力按三层架构归类到 `app/src/main/java/com/tyranor/next/core/`
+- Application business capabilities are classified into `app/src/main/java/com/tyranor/next/core/` according to the three-tier architecture
 
-## 三层架构目录规范
+## Three-tier architecture directory specification
 
-当前项目按职责划分为三层，依赖方向固定为：
+The current project is divided into three layers according to responsibilities, and the dependency direction is fixed as:
 
 ```
-界面 UI 交互层 -> 功能抽象层 -> 底层引擎层
+Interface UI interaction layer -> Functional abstraction layer -> Underlying engine layer
 ```
 
-### 1. 底层引擎层
+### 1. The underlying engine layer
 
-- 目录：`engine/`
+- Directory: `engine/`
 
-- 职责：KRKR/Kirikiroid、krkrsdl3、ONS、Artemis、Tyrano、SDL/Cocos/IJK、Native/JNI、引擎宿主 Activity、引擎资源、Native 插件底层加载。
+- Responsibilities: KRKR/Kirikiroid, krkrsdl3, ONS, Artemis, Tyrano, SDL/Cocos/IJK, Native/JNI, engine host Activity, engine resources, Native plug-in bottom loading.
 
-- 规则：不得依赖 `com.tyranor.next.ui.*`；不得关心 App 页面、Compose 状态或列表展示。
+- Rules: Do not rely on `com.tyranor.next.ui.*`; Do not care about App pages, Compose status or list display.
 
-### 2. 功能抽象层
+### 2. Functional abstraction layer
 
-- 目录：`app/src/main/java/com/tyranor/next/core/`
+- Catalog:`app/src/main/java/com/tyranor/next/core/`
 
-- 职责：游戏扫描、游戏模型、启动编排、封面抓取、存档管理、在线补丁、XP3 解包/封包、应用/引擎/单游戏配置、授权、后台更新。
+- Responsibilities: game scanning, game model, launch arrangement, cover capture, archive management, online patching, XP3 unpacking/packaging, application/engine/single game configuration, authorization, background updates.
 
-- 规则：可以依赖 `engine` 模块；不得依赖 Compose（含 `androidx.compose.ui/foundation/material*` UI 组件，以及 `androidx.compose.runtime` 的状态原语与 `@Immutable` 注解）；不得把页面类作为普通业务依赖。
-  全局可观察状态一律用 `kotlinx.coroutines.flow`（`StateFlow`）或纯数据载荷（`ThemeColorPayload` 模式）由 UI 层 `collectAsState` 订阅。
+- Rules: You can rely on `engine` modules; you must not rely on Compose (including `androidx.compose.ui/foundation/material*` UI components, as well as `androidx.compose.runtime` status primitives and `@Immutable` annotations); you must not rely on page classes as ordinary business dependencies.
+  Global observable state is always subscribed by the UI layer `collectAsState` using `kotlinx.coroutines.flow` (`StateFlow`) or pure data payload (`ThemeColorPayload` mode).
 
-- 新增功能按域放入 `core/game`、`core/engine`、`core/cover`、`core/patch`、`core/unpack`、`core/settings`、`core/auth`、`core/status`、`core/updater`、`core/process` 等包；其中 `core/engine/runtime` 承载第三方 APK 运行时模块，`core/game/playtime` 采集游戏时长，`core/game/save/sync` 管理 WebDAV 存档同步；`core/net` 为各业务域共用的中性 HTTP/JSON 帮助层，不得依赖任何业务域包（auth/cover/status 等仅可单向引用）。
+- New functions are put into `core/game`, `core/engine`, `core/cover`, `core/patch`, `core/unpack`, `core/settings`, `core/auth`, `core/status`, `core/updater`, `core/process` and other packages by domain; `core/engine/runtime` carries third-party APKs Runtime module, `core/game/playtime` collects game duration, `core/game/save/sync` manages WebDAV archive synchronization; `core/net` is a neutral HTTP/JSON help layer shared by each business domain and must not rely on any business domain package (auth/cover/status, etc. can only be referenced in one direction).
 
-### 3. 界面 UI 交互层
+### 3. Interface UI interaction layer
 
-- 目录：`app/src/main/java/com/tyranor/next/ui/`
+- Catalog:`app/src/main/java/com/tyranor/next/ui/`
 
-- 职责：Compose 页面、Activity 壳、弹窗、导航、顶部栏、搜索框、用户输入、加载态与错误态。
+- Responsibilities: Compose page, Activity shell, pop-up window, navigation, top bar, search box, user input, loading state and error state.
 
-- 规则：只能调用功能抽象层；禁止直接 import `com.core`、`com.akira`、`com.yuri`、`org.tvp`、`org.libsdl`、`org.cocos2dx`、`bridge` 等底层引擎包。
+- Rules: Only the functional abstraction layer can be called; direct import of underlying engine packages such as `com.core`, `com.akira`, `com.yuri`, `org.tvp`, `org.libsdl`, `org.cocos2dx`, `bridge`, etc. is prohibited.
 
-- 页面按功能域放入 `ui/home`、`ui/game`、`ui/engine`、`ui/settings`、`ui/cover`、`ui/patch`、`ui/save`、`ui/archive`、`ui/auth`、`ui/onboarding`、`ui/runtime` 等目录；主导航壳在 `ui/main`，公共组件放入 `ui/common`。
+- Pages are placed in `ui/home`, `ui/game`, `ui/engine`, `ui/settings`, `ui/cover`, `ui/patch`, `ui/save`, `ui/archive`, `ui/auth`, `ui/onboarding`, `ui/runtime` and other directories according to functional areas; the main navigation shell is in `ui/main`, public components are placed in `ui/common`.
 
-### 4. 资源归属
+### 4. Resource ownership
 
-- `engine/src/main/assets`：底层引擎运行资源与共享引擎脚本源头。
+- `engine/src/main/assets`: The underlying engine running resources and shared engine script source.
 
-- `app/src/main/assets`：App 自有资源（当前为 RTP）。共享脚本由 Gradle 从 `engine/src/main/assets` 同步到 `app/build/generated/assets/engine`，不要手工建立第二份脚本源。
+- `app/src/main/assets`: App’s own resources (currently RTP). The shared script is synchronized from `engine/src/main/assets` to `app/build/generated/assets/engine` by Gradle. Do not create a second script source manually.
 
-- `engine/src/main/nativeplugins`：共享 Native 插件 so 源头。
-- `app/src/main/nativeplugins`：插件 manifest 与 app-only 插件源头。
+- `engine/src/main/nativeplugins`: Share Native plug-in so source.
+- `app/src/main/nativeplugins`: Plug-in manifest and app-only plug-in source.
 
-- 插件 zip 生成到 `app/build/generated/assets/nativeplugins`（未压缩 zip 容器再压成 `<engine>.zip.xz`，减小 APK 体积）。禁止在 app 与 engine 两边手工维护同一份二进制或共享脚本；插件源合并通过 `DuplicatesStrategy.FAIL` 拒绝重名，脚本单一源归属仍需评审检查。
+- The plug-in zip is generated to `app/build/generated/assets/nativeplugins` (the uncompressed zip container is then compressed to `<engine>.zip.xz` to reduce the APK size). It is prohibited to manually maintain the same binary or shared script on both the app and the engine; plug-in source merger passes `DuplicatesStrategy.FAIL` Duplicate names are rejected, and the single source attribution of scripts still needs to be reviewed and checked.
 
-- 大体积引擎运行库（当前 8 个 pack：siglus / fvp / ethornell / krkrsdl3 / ijk / xsystem / cmvs / systemnnn，分别对应 `libsiglus.so`、`librfvp.so`、`libethornell.so`、`libkrkrsdl3.so`、IJK 三件套、System35/4 + `libSDL2x.so`、`libcmvs_android.so`、`libsystemnnn.so`）仍以 `engine/src/main/jniLibs` 为源头，但**不进 APK 的 `lib/`**：Gradle 打成 `app/build/generated/assets/engine-runtime/<pack>.zip.xz`，首次启动对应引擎时由 `com.core.nativeplugin.NativeRuntimePack` 解压到 `files/engine_runtime/<pack>/`，JNI 桥按绝对路径 dlopen（IJK 走 `IjkRuntime` 的 `IjkLibLoader`）。新增此类运行库时须同步 `NativeRuntimePack` 的分片常量与 `app/build.gradle.kts` 的 `bundledEngineRuntimePacks`（两处 id 与库名保持一致）；`packaging.jniLibs.excludes` 由该清单自动推导，不要再手写。
+- Large-volume engine runtime library (currently 8 packs: siglus / fvp / ethornell / krkrsdl3 / ijk / xsystem / cmvs / systemnnn, corresponding to `libsiglus.so`, `librfvp.so`, `libethornell.so`, `libkrkrsdl3.so`, IJK three-piece set, System35/4 + `libSDL2x.so`, `libcmvs_android.so`, `libsystemnnn.so`) still uses `engine/src/main/jniLibs` as the source, but `lib/`** is not included in the APK: Gradle is marked as `app/build/generated/assets/engine-runtime/<pack>.zip.xz`, and when the corresponding engine is started for the first time, it is decompressed from `com.core.nativeplugin.NativeRuntimePack` to `files/engine_runtime/<pack>/`, and the JNI bridge is dlopen according to the absolute path (IJK) `IjkRuntime` of `IjkLibLoader`). When adding such a runtime library, it is necessary to synchronize the sharding constants of `NativeRuntimePack` and `bundledEngineRuntimePacks` of `app/build.gradle.kts` (the two ids are consistent with the library name); `packaging.jniLibs.excludes` is automatically derived from the list, no need to write it by hand.
 
-- 原生运行库通常是已提交的预编译 `.so`；普通 Gradle 构建只编 JNI 桥，不重建全部运行时。更新运行库时必须同步固定来源、校验清单、许可证与设备验收证据，详见 [ARCHITECTURE.md](ARCHITECTURE.md)。
-
-***
-
-## 内置播放器弹窗统一规范
-
-- 内置播放器的宿主消息、错误、确认和输入弹窗必须复用 `org.tvp.kirikiri2.KrDialogStyle`。复杂表单和列表通过公共弹窗的自定义内容入口接入，长正文与表单在正文区滚动，操作按钮固定在底部。宿主不得直接创建 `AlertDialog` 或另写一套弹窗样式。
-- 卡片、正文、输入框与按钮跟随应用启动播放器时的主题色与深浅色。应用通过 `LaunchContract` 传入主题色快照，引擎统一由 `EngineThemeColors.fromIntent` 读取。配色、排版与圆角由公共组件管理，宿主不得另设配色或直接依赖应用的 Compose 主题。
-- SDL 消息框统一接入 `SdlMessageBox`，保留原始按钮 ID、Enter / Esc 行为与取消规则，并在宿主销毁时解除原生线程等待。Tyrano 与 RPG Maker 的 JavaScript 弹窗统一接入 `EngineWebChromeClient`，确保确认、取消或 WebView 销毁时只向脚本回传一次结果。
-- 本节适用于内置宿主创建的弹窗。游戏自绘界面、短时 Toast、系统文档选择器、按键布局编辑器和外置宿主窗口各自遵循对应交互规范。改动公共弹窗时核对应用浅深色与自定义主题色、长正文、返回键取消和结果回传。行为基准见 [SPEC.md](SPEC.md#内置播放器弹窗)。
+- Native runtimes are usually submitted precompiled `.so`; ordinary Gradle builds only compile the JNI bridge and do not rebuild the entire runtime. When updating the runtime library, the fixed source, verification list, license and device acceptance evidence must be synchronized. For details, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ***
 
-## 错误处理协议（core → ui）
+## Unified specifications for built-in player pop-up windows
 
-功能抽象层（core）对 UI 的错误协议固定为以下三种，禁止再引入其它风格：
-
-1. **类型化失败结果**：可预期的业务失败返回 sealed Result / 类型化错误 DTO，由 UI 映射文案。
-   现有模板：`LaunchResult`（`core/game/launch/LaunchResult.kt`）、`ExternalEngineLaunchResult`、
-   `UpdateCheckResult`、`CoverScraperService` 的 sealed 结果。
-2. **抛类型化异常**：确实需要异常语义时，异常必须携带错误码而非文案（如
-   `GameSaveException(SaveErrorCode, detail)`），UI 层按错误码映射 string 资源。
-3. **无结果即 null / 空集合**；调用方容错自行 `runCatching`（仅限边角工具函数）。
-
-硬性约束：
-
-- **core 不得把本地化文案当错误消息/返回值**（禁止 `throw IOException(text(R.string...))`
-  或 `return text(R.string...)`）；需要提示时返回错误码，文案组装一律上移 UI
-  （映射文件放 `ui/<域>/` 或 `ui/common/`，如 `ui/common/LaunchErrorMessages.kt`）。
-- 新增错误分支时优先扩展已有 sealed 类型/错误码枚举，不新增并行协议。
-- 取消（`CancellationException`）不属于失败，必须原样向上传播。
-
-存量偏差：`KrkrOnlinePatchService` 与 `core/updater`（`GitHubUpdateChecker`、`UpdateApkDownloader`）仍有本地化字符串载荷。上述协议是新增/改动代码的约束，并非全仓已完成迁移；修改相关接口时连同 UI 映射和调用方一起对齐，不新增并行错误风格。
-
-游玩状态错误词表 `play_error_*`（`core/status/PlayStatusErrors.kt`）为 status 域文案，授权域 UI（`CoverScraperSettingsActivity` 摘要与未知异常兜底、`CredentialTokenDialog` 未知异常兜底，以及 `ui/auth/BangumiAuthMessages.kt` / `HikarinagiAuthMessages.kt` / `NextMoeAuthMessages.kt` 的 `PERMISSION` 错误码映射）按语义借用为既有约定，不为授权域另设同义键（对照 PlayStatusErrors.kt KDoc 同款注记）。
+- The built-in player's host messages, errors, confirmations, and input popups must be reused `org.tvp.kirikiri2.KrDialogStyle`. Complex forms and lists are accessed through the custom content entrance of the public pop-up window. Long text and forms scroll in the text area, and the operation buttons are fixed at the bottom. The host is not allowed to directly create `AlertDialog` or write another set of pop-up window styles.
+- Cards, text, input boxes and buttons follow the theme color and shade of the app when it starts the player. The application passes in the theme color snapshot through `LaunchContract`, and the engine reads it uniformly through `EngineThemeColors.fromIntent`. Color matching, typography, and rounded corners are managed by public components. The host is not allowed to set additional color matching or directly rely on the application's Compose theme.
+- The SDL message box is uniformly connected to `SdlMessageBox`, retains the original button ID, Enter/Esc behavior and cancellation rules, and releases the native thread waiting when the host is destroyed. Tyrano and RPG Maker's JavaScript pop-up windows are unified into `EngineWebChromeClient`, ensuring that the result is only returned to the script once when confirming, canceling or destroying the WebView.
+- This section applies to pop-ups created by built-in hosts. The game's self-drawn interface, short-term Toast, system document selector, button layout editor and external host window each follow corresponding interaction specifications. When modifying the public pop-up window, check to use light and dark colors and custom theme colors, long text, return key cancellation and result postback. See [SPEC.md](SPEC.md#built-in-player-pop-up-window) for behavioral benchmarks.
 
 ***
 
-## 页面顶部栏统一规范
+## Error handling protocol (core → ui)
 
-一级页面（导航对应的首页 / 游戏 / 引擎 / 工具 / 设置；关闭「显示首页」后为后四个）使用 `com.tyranor.next.ui.common.AppTopBar`；
-二级页面使用 `com.tyranor.next.ui.common.AppSecondaryTopBar`（加粗返回箭头 + 标题，可保留右侧操作）。
-禁止页面手写顶栏结构；二级占位页可复用 `PlaceholderPage`。
+The error protocols of the functional abstraction layer (core) for the UI are fixed to the following three types, and the introduction of other styles is prohibited:
 
-### 0. 统一入口（AppTopBar / AppSecondaryTopBar）
+1. **Typed failure result**: Expected business failure returns sealed Result / typed error DTO, written by UI mapping.
+   Existing templates: `LaunchResult` (`core/game/launch/LaunchResult.kt`), `ExternalEngineLaunchResult`,
+   sealed results for `UpdateCheckResult`, `CoverScraperService`.
+2. **Throw typed exception**: When exception semantics are really needed, the exception must carry an error code instead of copy (such as
+   `GameSaveException(SaveErrorCode, detail)`), the UI layer maps string resources according to error codes.
+3. **No result means null/empty collection**; the caller is responsible for fault tolerance `runCatching` (corner utility functions only).
 
-- 一级页面调用 `AppTopBar(title, ...)`，二级页面调用 `AppSecondaryTopBar(title, ...)`；两者共用状态栏留白、64dp 标题行和附加区布局。
-- 参数约定：
-  - Material 页面（默认）：不传 `background`/`contentColor`，组件默认 `Color.Transparent` / `PageTextColor`。
-  - Miuix 风格页面（设置类 MiuixScaffold 的 `topBar` 槽）：传 `background = Color.Transparent`（顶部栏背景恒为透明，交由根部背景层——`MiuixTheme.colorScheme.background` 实为 `PageGrey`，传它会盖住玻璃/根部背景）、`contentColor = PageTextColor`，并设 `contentWindowInsets = WindowInsets(0.dp)`。
-  - 需要按页面背景取文字色的页面：保持 `background = Color.Transparent`，传 `contentColor = TextColor`，背景仍由页面根层提供。
-  - 右侧图标用 `trailing` 槽传入 `TopBarIcon`；标题下方的折叠内容（如游戏页搜索框）用 `underTitle` 槽。
-- 新页面/组件禁止再书写「背景层 + statusBarsPadding + 64dp + titleLarge Bold」结构。
+Hard constraints:
 
-### 1. 结构
+- **core must not use localized copy as error message/return value** (forbidden `throw IOException(text(R.string...))`
+  or `return text(R.string...)`); an error code will be returned when prompts are needed, and copywriting assembly will be moved up the UI
+(Put `ui/<域>/` or `ui/common/` in the mapping file, such as `ui/common/LaunchErrorMessages.kt`).
+- When adding an error branch, priority will be given to expanding the existing sealed type/error code enumeration, and no new parallel protocols will be added.
+- Cancellation (`CancellationException`) is not considered a failure and must be propagated upwards unchanged.
 
-- 顶部栏由公共组件内部使用 **Column + Row**，页面不自行使用 Material3 `TopAppBar` 替代；Miuix 页面壳按下文约定接入。
+Stock deviation: `KrkrOnlinePatchService` and `core/updater` (`GitHubUpdateChecker`, `UpdateApkDownloader`) still have localized string payloads. The above agreement is a constraint for new/modified code, and does not mean that the entire warehouse has been migrated; when modifying the relevant interfaces, align them together with the UI mapping and caller, and no new parallel error style will be added.
 
-- 页面由外层 `Column` 组装为「顶部栏 → 正文内容」，Material 页与 Miuix 页均保持上下分离布局；Miuix 页由透明 `MiuixScaffold` 的 `topBar` 槽承载对应层级的公共顶栏，正文位于顶栏下方，不启用顶栏模糊叠层。
+Game status error vocabulary `play_error_*` (`core/status/PlayStatusErrors.kt`) is the status field copy, authorization domain UI (`CoverScraperSettingsActivity` summary and unknown exception cover, `CredentialTokenDialog` unknown exception cover, and `ui/auth/BangumiAuthMessages.kt` / `HikarinagiAuthMessages.kt` / `NextMoeAuthMessages.kt` of `PERMISSION` Error code mapping) is semantically borrowed from the existing convention, and no additional synonym keys are set for the authorized domain (compare the same note in PlayStatusErrors.kt KDoc).
 
-- 一级顶部栏不放返回按钮；二级顶部栏内置无底色的加粗返回箭头（24dp 图标、48dp 触控区），触控区距标题 9dp，图标用 drawable，颜色跟随标题的 `contentColor`（默认 `PageTextColor`）。按钮通过宿主 `OnBackPressedDispatcher` 触发系统返回，复用页面的返回处理与退出转场，无需页面传回调。
+***
 
-### 2. 高度
+## Uniform specifications for the top bar of the page
 
-- 标题区高度固定为 **64dp**。
+The first-level page (the corresponding navigation home page / game / engine / tools / settings; the last four after turning off "Show home page") use `com.tyranor.next.ui.common.AppTopBar`;
+Second-level pages use `com.tyranor.next.ui.common.AppSecondaryTopBar` (bold return arrow + title, operations on the right can be retained).
+It is forbidden to hand-write the top column structure of the page; the secondary placeholder page can be reused `PlaceholderPage`.
 
-- 顶部栏整体无需在 64dp 之外再叠加额外高度。
+### 0. Unified entrance (AppTopBar / AppSecondaryTopBar)
 
-### 3. 标题
+- The first-level page calls `AppTopBar(title, ...)`, and the second-level page calls `AppSecondaryTopBar(title, ...)`; both share the status bar blank space, 64dp title row and additional area layout.
+- Parameter agreement:
+- Material page (default): Do not pass `background`/`contentColor`, and the component defaults to `Color.Transparent` / `PageTextColor`.
+  - Miuix style page (set the `topBar` slot of the MiuixScaffold class): pass `background = Color.Transparent` (the top bar background is always transparent and is passed to the root background layer - `MiuixTheme.colorScheme.background` is actually `PageGrey`, passing it will cover the glass/root background), `contentColor = PageTextColor`, and set `contentWindowInsets = WindowInsets(0.dp)`.
+  - Pages that need to select the text color based on the page background: keep `background = Color.Transparent`, pass `contentColor = TextColor`, and the background is still provided by the page root layer.
+  - The icon on the right uses the `trailing` slot to pass in `TopBarIcon`; the folded content under the title (such as the game page search box) uses the `underTitle` slot.
+- New pages/components are prohibited from writing the "background layer + statusBarsPadding + 64dp + titleLarge Bold" structure.
 
-- 标题**居左**，水平内边距 `horizontal = 16.dp`，纵向居中。
+### 1. Structure
 
-- 标题字号使用 `MaterialTheme.typography.titleLarge`。
+- The top bar is used internally by the public component **Column + Row**, and the page does not use Material3 `TopAppBar` instead; the Miuix page shell is connected as agreed below.
 
-- 标题**必须加粗**：`fontWeight = FontWeight.Bold`。
+- The page is assembled from the outer layer `Column` into "top bar → text content". Both the Material page and the Miuix page maintain a top-bottom separation layout; the Miuix page uses a transparent `MiuixScaffold` and a `topBar` slot to carry the public top bar of the corresponding level. The text is located below the top bar, and the top bar blur overlay is not enabled.
 
-### 4. 背景色
+- The first-level top bar does not have a return button; the second-level top bar has a built-in bold return arrow without background color (24dp icon, 48dp touch area), the touch area is 9dp away from the title, the icon is drawable, and the color follows the title's `contentColor` (default `PageTextColor`). The button triggers the system return through the host `OnBackPressedDispatcher`, reusing the return processing and exit transition of the page without the need for page callbacks.
 
-- 顶部栏背景**恒为透明**（`AppTopBar` 默认 `Color.Transparent`），露出页面根部背景层：默认外观风格为纯色底（`PageGrey`）+ 可关闭的主题色背景粒子（气泡上升 / 按键瀑布，`theme/DefaultPageBackground.kt`，气泡上升约 30fps，按键瀑布随显示帧更新，两者均只在绘制阶段更新，系统关闭动画时静止），复古玻璃为玻璃页面渐变，白雾玻璃为模糊图片底图。标题与图标统一使用 `PageTextColor`（白雾玻璃为近白；Miuix 页须显式传入，不能依赖 `MiuixTheme.colorScheme.onBackground` 的深色卡片文字槽）。
-- 页面根容器（`MiuixScaffold(containerColor = …)`、页面级 Box）同样**不得铺不透明背景色**（一律 `Color.Transparent`），背景由根部背景层负责；否则会把根部背景整片盖掉。
+### 2. Height
 
-- **玻璃系外观风格（复古玻璃 / 白雾玻璃）**：页面背景透明，顶栏保持透明（露出渐变/图片/色斑与环境光）。
-  因此**页面内容必须整体垫在顶栏下方**（用持久 `Modifier.padding(top = 顶栏高度)`，而不是滚动区的
-  `contentPadding`），否则滚动内容会从顶栏下方穿过与标题重叠。设置类页面（MiuixScaffold）的
-  `innerPadding` 顶部值一律加到列表 modifier 上，`contentPadding` 只保留额外的间距。
+- Title area height is fixed at **64dp**.
 
-- 禁止使用主题色 `primary` 作为顶部栏背景。
+- The top bar as a whole does not require additional height beyond 64dp.
 
-### 5. 状态栏
+### 3. Title
 
-- 状态栏必须是**透明沉浸式**，经 `enableEdgeToEdge` 配置，顶部栏的
-  页面背景色向上延伸覆盖状态栏区域。
+- Title **left**, horizontal padding `horizontal = 16.dp`, vertically centered.
 
-- 状态栏/导航栏图标跟随实际外观：浅色背景使用深色图标（`SystemBarStyle.light`），深色与玻璃风格使用浅色图标（`SystemBarStyle.dark`）；二级页复用 `AppScreenActivity`，不要写死浅色模式。
+- Use `MaterialTheme.typography.titleLarge` for title font size.
 
-- 顶部栏需使用 `Modifier.statusBarsPadding()`，使标题内容避开状态栏但背景色连续延伸。
+- Title **must be bold**: `fontWeight = FontWeight.Bold`.
 
-- 不要自行给状态栏设置非透明背景色。
+### 4. Background color
 
-### 6. 位置顺序
+- The background of the top bar is always transparent** (`AppTopBar` default `Color.Transparent`), exposing the background layer at the root of the page: the default appearance style is a solid color base (`PageGrey`) + turnable theme color background particles (bubble rising/key waterfall, `theme/DefaultPageBackground.kt`, bubble rising approx. 30fps, the key waterfall is updated with the display frame, both are only updated in the drawing stage, and remain still when the system turns off the animation), the retro glass is the glass page gradient, and the white fog glass is the blurred picture base map. The title and icon are unified using `PageTextColor` (the white fog glass is nearly white; the Miuix page must be passed in explicitly and cannot rely on the dark card text slot of `MiuixTheme.colorScheme.onBackground`).
+- The page root container (`MiuixScaffold(containerColor = …)`, page-level Box) is also **not allowed to have an opaque background color** (all `Color.Transparent`). The root background layer is responsible for the background; otherwise, the entire root background will be covered.
+
+- **Glass appearance style (retro glass/white fog glass)**: The page background is transparent, and the top bar remains transparent (revealing gradients/pictures/color spots and ambient light).
+  Therefore **the page content must be placed entirely under the top bar** (use persistent `Modifier.padding(top = 顶栏高度)` instead of scroll area
+  `contentPadding`), otherwise the scrolling content will pass under the top bar and overlap the title. Setup class page (MiuixScaffold)
+  `innerPadding` The top value is always added to the list modifier, `contentPadding` only the extra spacing is retained.
+
+- It is forbidden to use the theme color `primary` as the top bar background.
+
+### 5. Status bar
+
+- The status bar must be **Transparent Immersive**, configured by `enableEdgeToEdge`, the top bar
+  The page background color extends upward to cover the status bar area.
+
+- Status bar/navigation bar icons follow the actual appearance: use dark icons (`SystemBarStyle.light`) for light backgrounds, use light icons (`SystemBarStyle.dark`) for dark and glass styles; reuse `AppScreenActivity` for secondary pages, do not hardcode the light mode.
+
+- The top bar needs to use `Modifier.statusBarsPadding()` so that the title content avoids the status bar but the background color extends continuously.
+
+- Do not set a non-transparent background color for the status bar yourself.
+
+### 6. Position order
 
 ```
 Column(fillMaxSize)                                // 页面根
-├── AppTopBar(background = Color.Transparent)       // 根背景透出；内部管理状态栏留白
+├── AppTopBar(background = Color.Transparent) //The root background shows through; the internal management status bar is left blank
 │   └── Row(height 64dp, padding horizontal 16dp)    // 标题与 TopBarIcon
 └── 正文内容
 ```
 
-> 设置类页面若使用 `MiuixScaffold`，`containerColor` 取 `Color.Transparent`（背景由根部背景层绘制）；`topBar` 槽调用对应层级的公共顶栏，并设 `contentWindowInsets = WindowInsets(0.dp)`，不要自行重写顶栏结构。
+> If the settings page uses `MiuixScaffold`, `containerColor` take `Color.Transparent` (the background is drawn by the root background layer); the `topBar` slot calls the public top bar of the corresponding level, and sets `contentWindowInsets = WindowInsets(0.dp)`. Do not rewrite the top bar structure by yourself.
 
-### 7. 顶部栏图标按钮
+### 7. Top bar icon button
 
-- 顶部栏右侧图标按钮**必须使用公共组件** `com.tyranor.next.ui.common.TopBarIcon`（排版规范对齐游戏页顶部栏），**禁止**自行用 `IconButton`/`Icon` 拼装。
+- The icon button on the right side of the top bar **must use public components** `com.tyranor.next.ui.common.TopBarIcon` (the layout specifications are aligned with the top bar of the game page), and it is **not allowed** to assemble it by yourself using `IconButton`/`Icon`.
 
-- 组件排版：`Image` 渲染 + `size(34.dp)` 触控区 + `clip(RoundedCornerShape(6.dp))` 圆角 + `clickable` + `padding(4.dp)` 内边距，并 `ColorFilter.tint` 主题色；组件左侧自带 `padding(start = 2.dp)`，保证相邻图标之间留白统一。
+- Component layout: `Image` rendering + `size(34.dp)` touch area + `clip(RoundedCornerShape(6.dp))` rounded corners + `clickable` + `padding(4.dp)` padding, and `ColorFilter.tint` theme color; the left side of the component comes with `padding(start = 2.dp)` to ensure uniform white space between adjacent icons.
 
-- `tint` 由调用方传入当前主题色：Material 页面传 `MaterialTheme.colorScheme.primary`，Miuix 页面传 `MiuixTheme.colorScheme.primary`。
+- `tint` The current theme color is passed in by the caller: `MaterialTheme.colorScheme.primary` is passed on the Material page, and `MiuixTheme.colorScheme.primary` is passed on the Miuix page.
 
-- 顶部栏图标一律使用 drawable 资源（`R.drawable.ic_*`）；需要新图标时在 `res/drawable` 新建资源（PNG 或 vector XML），禁止直接用 `Icons.*` 矢量图标充当顶部栏按钮。
+- The top bar icon must always use drawable resources (`R.drawable.ic_*`); when a new icon is needed, create a new resource (PNG or vector XML) in `res/drawable`. It is prohibited to directly use the `Icons.*` vector icon as a top bar button.
 
-### 8. 明文豁免
+### 8. Express exemption
 
-- **明文豁免（按键方案布局编辑器）**：`ui/settings/PadLayoutEditScreen.kt`（`PadLayoutEditActivity`）**不设顶部栏**，编辑画布占满全屏（含系统栏区域）——为有意设计，不受本节 0–7 条约束。理由：该页的核心契约是与游戏内按键层**同视口**（按钮位置按视口归一化存储，横竖屏按比例重映射），顶栏会压缩画布高度、使「所见即所得」失效。操作方式与退出方式由进屏 Toast 说明，保存经编辑面板内的「保存」触发，退出走系统返回键。**该豁免仅限本页**，其余页面一律使用对应层级的公共顶栏，不得援引。
-- **同一豁免的延伸（该页复用 engine 原生编辑 UI）**：本页把 engine 侧的原生按键层与编辑面板（`com.core.input.VirtualPadView` / `VirtualPadEditPanel`，由 core 门面 `PadEditorHost` 提供 `rootView`）整体当作画布，因此**该页内的自绘弹窗与文字尺寸**同样随本页豁免应用统一弹窗材质、圆角与两档排版（面板为深色卡片、随游戏画面同视口呈现，见 `VirtualPadEditPanel.showDarkDialog`）。延伸豁免**同样仅限本页与游戏内按键层**：设置域的其它弹窗（`AppAlertDialog`）必须照常遵守弹窗点击反馈、动态面板取色与 `AppComponentShape` 规范。**理由修正**：该页 Activity 固定 `sensorLandscape`（见 `AndroidManifest.xml`），编辑器本身不经历横竖屏切换；「横竖屏按比例重映射」描述的是**游戏内**按键层的行为。
+- **Explicit exemption (key scheme layout editor)**: `ui/settings/PadLayoutEditScreen.kt` (`PadLayoutEditActivity`) **No top bar**, the editing canvas occupies the full screen (including the system bar area) - this is an intentional design and is not subject to clauses 0-7 of this section. Reason: The core contract of this page is to share the same viewport as the in-game button layer (button positions are stored in a normalized viewport, and horizontal and vertical screens are remapped in proportion). The top bar will compress the height of the canvas, making "what you see is what you get" invalid. The operation mode and exit method are explained by the Toast on the entry screen. Saving is triggered by "Save" in the editing panel. To exit, press the system return key. **This exemption is limited to this page**. All other pages shall use the public top bar of the corresponding level and shall not be quoted.
+- **Extension of the same exemption (this page reuses the engine native editing UI)**: This page combines the native button layer on the engine side with the editing panel (`com.core.input.VirtualPadView` / `VirtualPadEditPanel`, provided by the core facade `PadEditorHost` `rootView`) The whole is used as a canvas, so **the self-drawn pop-up window and text size** on this page are also exempted from applying the same pop-up window material, rounded corners and two levels of layout (the panel is a dark card and is presented in the same viewport as the game screen, see `VirtualPadEditPanel.showDarkDialog`). Extended exemption** is also limited to this page and the in-game button layer**: other pop-up windows in the settings field (`AppAlertDialog`) must comply with the pop-up window click feedback, dynamic panel color selection and `AppComponentShape` specifications as usual. **Reason correction**: The activity of this page is fixed at `sensorLandscape` (see `AndroidManifest.xml`), and the editor itself does not experience horizontal and vertical screen switching; "horizontal and vertical screen proportional remapping" describes the behavior of the **in-game** button layer.
 
 ***
 
-## 动效与视觉反馈的实现边界（强制）
+## Implementation boundaries of motion effects and visual feedback (mandatory)
 
-页面只声明发生了什么（选中、内容就绪、删除、错误、开始关闭等），通过下表的具名入口播放效果。**同一种效果只有一处实现**。不得在另一个页面复制动画协程、曲线、阈值、绘制公式或手势状态机；只共用一个弹簧 token 不等于共用效果。已有公共控件内置的动效直接使用，不再在调用处包一层。
+The page simply declares what happened (selected, content ready, deleted, error, started closing, etc.) and plays the effect through the named entry in the table below. **The same effect can only be achieved in one place**. Animation coroutines, curves, thresholds, drawing formulas, or gesture state machines must not be copied on another page; sharing only one spring token does not equal sharing effects. The built-in animation effects of existing common controls are used directly, and there is no need to wrap a layer at the calling point.
 
-| 页面意图 | 应使用的入口 / 实现归属 |
+| Page intent | Entry that should be used / Implementation of attribution |
 | --- | --- |
-| 主标签与引擎分类切页；独立页面推入、返回 | 常驻页共用 `TabPageMotion` 的弹簧与 `tabPageTransform`，两种宿主保留各自的交互时钟。Activity 走 `startActivityWithPageTransition` / `AppScreenActivity`；背景、翻折和遮罩由 `PageTransitionBackground`、`depthFoldStack`、`pageEnterFold` 处理。 |
-| 内置播放器加载与游戏就绪 | 由 engine 的 `EngineStartupOverlay` 统一负责频谱和退场。加载页翻页退场。各宿主只提交就绪或失败信号，并保留各自的首帧判定。 |
-| 抽屉、侧栏、弹窗、下拉、提示条 | 抽屉使用 `AppBottomSheet`（内部复用 `MotionSheetController` / `SheetBackdrop`），其余复用 `AppSidePanel`、`AppAlertDialog`、`OverlayDropdownPreference`、`AppNotice`。公共窗口负责遮罩与释放触摸；灵动岛的变形、阴影、排队、按住/滑动与离页时机归 `NoticeHost` / `NoticeCenter`。业务页只提交内容及回调。 |
-| 入场、重播、增删补位、拖拽排序、删除消散 | 入场用 `EntranceState` / `staggeredEntrance`；有稳定 key 的 lazy 列表、网格、瀑布流在原修饰符位置调用 `listItemMotion()`。仅原本快速补位的场景用 `ListItemPlacement.Reflow`。普通 Column 的补位用 `reorderPlacement`；滤镜链的拖动归 `GraphicsChainMotion.kt`；游戏删除走 `GameRemovalMotion.kt` 与 `dissolve`。 |
-| 内容替换、区块显隐、读数与反馈 | 用 `BlurCrossfade`、`BlurVisibility`、`ExpandVisibility`、`ExpandSectionVisibility` 或 `RollingNumberText`，按原效果选有无模糊与是否等待退场。失败、等待、占位、图标回弹、滚动、触觉走 `shakeOnTrigger`、`DelayedProgress` / `breathing`、`shimmerSweep`、`bounceOnChange`、`scrollJelly`、`MotionHaptics`。 |
-| 控件、按压、拖动 | 行和卡片用已有公共控件、`pressSquish` / `pressSquishGroup`；开关、滑条、搜索、进度、可用态、刷新、分类指示器由对应控件持有。跟手输入与松手弹簧分别处理；不要给拖动每一帧重新建动画。 |
-| 封面、横向卡片、可见性与换肤 | 图像加载用 `rememberCoverReveal`，卡片翻页、视差和指示点用 `ParallaxCardPager` / `CardPagerIndicator`，封面流用 `CoverFlowMotion.kt`，书架（盒子转角与正中侧转 / 「抽出」姿态 / 整排平移 / 倒影与悬浮投影 / 书柜光影 / 进度轨道、浮现、精细拖动与点按跳转 / 两头橡皮筋 / 甩动惯性 / 打字机）用 `GameShelfMotion.kt`，书架全景「藏书阁」（全员合卷入柜 / 书脊与封面双形态立体书柜展开 `ShelfCatalogModeSwitcher` / 选定抽书 3D 开卷回落交接 / 书脊 ↔ 封面逐本变形 `switchLayout`（露出一点的书都参与、看不见的书按网格外推，卡片与书柜本体共用 `morphProgress` 一个时钟，书柜的底——搁板 / 立柱 / 铭牌——新旧交叠着换、不断档，板下书名随书一起淡去，新书柜首屏让锚点书落在同一高度）/ 搜索 / 筛选换批后新书立起 `shelfBatchArrival` / 眉栏下拉关闭 / 退场期间手指碰到书架即收尾 `interruptExit`）用 `ShelfCatalogMotion.kt`，游戏盒翻开的书（起飞 / 落回与比例舒展、封面翻开、翻页 / 换页、拖动翻回、墨迹浮现、荧光笔按压、分栏逐行散墨退隐与逐字模糊显影）用 `ShelfBookMotion.kt`。常驻页显隐走 `skipDrawWhenHidden`，重设置页分帧用 `stagedItem`。换肤、语言与系统深浅色交接走 `rememberThemeSwitch`、`ThemeRevealHost` / `SystemThemeSync`。 |
-| 屏幕旋转（平板横竖屏） | 页面不重建、不「重载」：由 `ui/common/motion/ScreenRotation.kt` 统一。各页面 Activity 在清单里声明 `orientation\|screenSize\|smallestScreenSize\|screenLayout\|keyboardHidden`（连同 `uiMode`），`onConfigurationChanged` 里先调 `ScreenRotationSync`（`PixelCopy` 截旧画面），根部 `ProvideMotionEnvironment` 里的 `ScreenRotationHost` 让整个界面在「虚拟窗口」里连续长成新版式；重的内容块（书架的书、藏书阁书柜、后台常驻页）挂 `rotationMorphBlock`。业务页不另写。 |
-| 只有一个业务域理解的编排 | 引擎容量环用 `rememberStorageSweep`；归档步骤、选色与进度归 `ArchiveMotion.kt`；游戏浮层、裁剪与引导分别归游戏域、引导域的具名组件。业务对象和导航留在页面；可复用的运动计算归公共层。不要为各页另建只转发相同参数的壳。 |
+| Main tab and engine category switching; independent page push and return | Resident pages share the springs of `TabPageMotion` and `tabPageTransform`, and the two hosts retain their own interaction clocks. Activity goes `startActivityWithPageTransition` / `AppScreenActivity`; background, folding and masking are handled by `PageTransitionBackground`, `depthFoldStack`, `pageEnterFold`. |
+| The built-in player is loaded and the game is ready | The engine's `EngineStartupOverlay` is responsible for the spectrum and exit. Load the page and turn the page to exit. Each host only submits a ready or failed signal and retains its own first frame determination. |
+| Drawer, sidebar, pop-up window, drop-down, prompt bar | The drawer uses `AppBottomSheet` (internally reused `MotionSheetController` / `SheetBackdrop`), and the rest reuses `AppSidePanel`, `AppAlertDialog`, `OverlayDropdownPreference`, `AppNotice`. The public window is responsible for masking and releasing touches; the deformation, shadowing, queuing, holding/sliding and page-leaving timings of the smart island are returned to `NoticeHost` / `NoticeCenter`. The business page only submits content and callbacks. |
+| Entry, replay, addition, deletion and filling, drag and drop sorting, deletion and dissipation | Use `EntranceState` / `staggeredEntrance` for entry; lazy lists, grids, and waterfalls with stable keys call `listItemMotion()` at the original modifier position. Only use `ListItemPlacement.Reflow` in scenes that are originally quick to fill in positions. The replacement of ordinary Column is `reorderPlacement`; the dragging of filter chain is returned to `GraphicsChainMotion.kt`; the game is deleted and `GameRemovalMotion.kt` and `dissolve` are used. |
+| Content replacement, block display, reading and feedback | Use `BlurCrossfade`, `BlurVisibility`, `ExpandVisibility`, `ExpandSectionVisibility` or `RollingNumberText` to select whether there is blur and whether to wait for exit according to the original effect. Failure, waiting, placeholder, icon rebound, scrolling, tactile walking `shakeOnTrigger`, `DelayedProgress` / `breathing`, `shimmerSweep`, `bounceOnChange`, `scrollJelly`, `MotionHaptics`. |
+| Controls, press, drag | Rows and cards use existing common controls, `pressSquish` / `pressSquishGroup`; switches, sliders, search, progress, available status, refresh, and category indicators are held by corresponding controls. Handle input and release springs are handled separately; do not re-animate each frame of dragging. |
+| Cover, horizontal card, visibility and skinning | `rememberCoverReveal` for image loading, `ParallaxCardPager` / `CardPagerIndicator` for card page turning, parallax and indicator points, `CoverFlowMotion.kt` for cover flow, bookshelf (box corner and center side rotation / "extracted" posture / whole row translation / reflection and suspended projection / bookcase light and shadow / Progress track, pop-up, fine drag and click jump / rubber bands at both ends / swing inertia / typewriter) `GameShelfMotion.kt`, bookshelf panorama "Bookstore" (all people roll into the cabinet / spine and cover dual-form three-dimensional bookcase unfold `ShelfCatalogModeSwitcher` / selected book 3D opening and falling handover / spine ↔ cover deformation one by one `switchLayout` (The books that are exposed are all involved, the invisible books are extrapolated according to the grid, and the cards are shared with the bookcase body `morphProgress` A clock, the bottom of the bookcase - shelves / columns / nameplates - the old and the new are overlapped and replaced, the titles under the board fade away with the books, and the first screen of the new bookcase allows the anchor books to fall at the same height) / Search / Filter New books stand up after changing batches `shelfBatchArrival` / Use `ShelfCatalogMotion.kt` to pull down the eyebrow bar to close/end when your finger hits the bookshelf during exit (`interruptExit`), and use `ShelfBookMotion.kt` to open the book in the game box (take off/fall back and expand proportions, cover opening, page turning/page change, drag to turn back, ink emerge, highlighter press, column by line ink retreat and word by word blur development). Use `skipDrawWhenHidden` to show and hide the permanent page, and use `stagedItem` to reset the page frame. Skin change, language and system dark and light colors are transferred to `rememberThemeSwitch`, `ThemeRevealHost` / `SystemThemeSync`. |
+| Screen rotation (tablet horizontal and vertical screens) | The page will not be rebuilt or "reloaded": unified by `ui/common/motion/ScreenRotation.kt`. The activity of each page is declared in the list `orientation\|screenSize\|smallestScreenSize\|screenLayout\|keyboardHidden` (together with `uiMode`), `ScreenRotationSync` in `onConfigurationChanged` is first transferred (`PixelCopy` cuts the old screen), and `ScreenRotationHost` in the root `ProvideMotionEnvironment` Let the entire interface continuously grow into a new layout in the "virtual window"; heavy content blocks (books on the bookshelf, bookcases in the library, and background permanent pages) are hung `rotationMorphBlock`. Do not write a separate page for the business page. |
+| Orchestration understood by only one business domain | Engine capacity loop usage `rememberStorageSweep`; Archiving steps, color selection and progress reporting `ArchiveMotion.kt`; Game overlay, cropping and guidance are named components of the game domain and guidance domain respectively. Business objects and navigation stay on the page; reusable motion calculations fall into the common layer. Do not create separate shells for each page that only forward the same parameters. |
 
-- **新增效果**：先找同语义入口。没有入口时，跨页面原语放进 `ui/common/motion/`，组件固有的效果放进对应公共组件，独有行为封装在功能域内，补充上表或入口说明。禁止在页面内用 `Animatable`、`animate*AsState`、`animateItem` 等另写一份。窗口 XML、平台/库的原版效果和自绘效果由各自的入口管理。
-- **两档与性能**：每个入口保留曲线、时序、阈值、打断/取消、触摸和无障碍语义，系统关闭动画时自己瞬间完成。共用规格不等于共享控件的时钟。整页变换走绘制阶段图层；底栏样式、图标运动与底栏玻璃不参与迁移。
-- **叠层窗口遮罩**：经 `syncDialogWindow` 按 Activity 实例和真实 Window 协调原生 dim 与自绘 scrim，保留一层合成暗度，不因上层出现额外叠深。嵌套窗口接受关闭时立即撤销上层 dim 资格及自绘输出，由下层继续遮住页面，让下层面板立即恢复亮度；退出中的进度更新不得复活遮罩，只有明确重开才恢复最新请求，不能在 finally 清理中无条件恢复。单窗口仍沿用原渐隐。抽屉登记自绘来源，仍不增加原生 dim；收起/抓回只交接遮罩，不破坏抽屉交互。释放走 `releaseDialogDim`，不得直接 `setDimAmount(0)` 绕过协调；注销同步撤销 `FLAG_DIM_BEHIND`，避免尚未移除的零暗度窗口抢占下层遮罩。验证须采实际屏幕合成结果，Compose `captureToImage` 无法观察 WMS 的 dim。
-- **验收**：运行 `python tools/check-motion-boundaries.py`（[检测范围与例外](tools/motion-boundaries.md)）。评审还须核对自绘和手势、修饰符顺序、取消/重入、系统动画关闭；涉及尺寸、遮罩或窗口时检查手机与平板横竖屏。静态门禁不能证明画面或性能等价。
-- **窗口和返回手势**：Android 14 及以上的二级页通过 `AppScreenActivity` 在创建时预注册同一组关闭动画；旧系统在 `finish()` 后设置。切到最近任务本身不能当作页面返回。主界面左缘系统返回唤出侧栏仅适用于 API 34+，从手势开始记边缘，提交才打开侧栏；取消不导航，返回键不能继承上一次的边缘。Android 12 及以上的桌面根任务正常返回时移到后台，重新打开保留当前标签。**从多任务 / 桌面切回后立刻返回**：系统用桌面的远程转场播放拉起动画（约 0.6s），此时二级页 `finish()` 产生的 CLOSE 转场会被合并进它而没有任何返回动画（一帧消失）。`AppScreenActivity` 在「没有拉起过子页、直接恢复前台」之后，把系统返回先记下，等 `onEnterAnimationComplete`（拉起动画真正结束）再放行，信号没来则 1.2s 兜底；页面自己的返回处理（弹窗、未保存确认等）优先级更高，不受影响。
+- **New effect**: First find the entrance with the same semantics. When there is no entrance, the cross-page primitives are put in `ui/common/motion/`, the inherent effects of the components are put in the corresponding public components, and the unique behaviors are encapsulated in the functional domain. Supplement the above table or entry description. It is prohibited to write another copy using `Animatable`, `animate*AsState`, `animateItem`, etc. within the page. Window XML, platform/library original effects and self-drawn effects are managed by their respective entrances.
+- **Two gears and performance**: Each entry retains curves, timing, thresholds, interrupt/cancel, touch and accessibility semantics, and the system completes it instantly when it closes the animation. Shared specs are not equivalent to the shared control's clock. The entire page transformation takes place in the drawing stage; the bottom bar style, icon movement, and bottom bar glass do not participate in the migration.
+- **Stacked Window Mask**: `syncDialogWindow` According to the Activity instance and the real Window, the native dim and self-painted scrim are coordinated, retaining a layer of synthetic darkness without additional stacking depth due to the upper layer. When the nested window is closed, the upper layer's dim qualification and self-drawn output will be revoked immediately, and the lower layer will continue to cover the page, allowing the lower layer panel to immediately restore the brightness; the progress update during exit cannot resurrect the mask, and the latest request can only be restored after explicit reopening, and cannot be restored unconditionally in the finally cleanup. The single window still uses the original fade. The drawer registers the self-drawing source without adding native dim; folding/retrieving only transfers the mask and does not destroy the drawer interaction. Release `releaseDialogDim`, and must not directly `setDimAmount(0)` bypass coordination; log out and undo `FLAG_DIM_BEHIND` to prevent the zero-darkness window that has not yet been removed from preempting the lower mask. Verification must use actual screen synthesis results. Compose `captureToImage` cannot observe the dim of WMS.
+- **Acceptance**: Run `python tools/check-motion-boundaries.py`([Detection Ranges and Exceptions](tools/motion-boundaries.md)). The judges must also check self-drawing and gestures, modifier order, cancellation/re-entry, and system animation shutdown; when it comes to size, mask, or window, check the horizontal and vertical screens of mobile phones and tablets. Static access control does not prove visual or performance equivalence.
+- **Window and Back Gestures**: Secondary pages in Android 14 and above pre-register the same set of closing animations on creation via `AppScreenActivity`; older systems set this after `finish()`. Switching to the most recent task itself cannot be returned as a page. The system return to call out the sidebar on the left edge of the main interface is only applicable to API 34+. The edge is recorded from the gesture, and the sidebar is opened only after submission. Cancel does not navigate, and the return key cannot inherit the last edge. The desktop root task of Android 12 and above moves to the background when returning normally, and reopens to retain the current tab. **Return immediately after switching back from multitasking/desktop**: The system uses the remote transition of the desktop to play the pull-up animation (about 0.6s). At this time, the CLOSE transition generated by the secondary page `finish()` will be merged into it without any return animation (one frame disappears). `AppScreenActivity` After "no subpage has been pulled up, directly restore to the foreground", record the system return first, and wait until `onEnterAnimationComplete` (the pull-up animation actually ends) before releasing it. If the signal does not come, it will take 1.2s; the page's own return processing (pop-up window, unsaved confirmation, etc.) has a higher priority and will not be affected.
 
-- **启动检查与抽屉关闭**：SystemNNN 正在准备启动时，重复点启动不能发起第二次请求；返回、点遮罩和下拉仍遵循当前档位的抽屉关闭规则。不要用“正在启动”锁住抽屉，也不要让已关掉的抽屉因异步回调重新出现。
+- **Startup check and drawer closing**: When SystemNNN is preparing to start, repeated click start cannot initiate a second request; return, click mask and pull-down still follow the drawer closing rules of the current gear. Don't lock a drawer with "Starting", and don't let a closed drawer reappear due to an asynchronous callback.
 
-## 跨页面一致性要求
+## Cross-page consistency requirements
 
-- 一级页统一使用 `AppTopBar`，二级页统一使用 `AppSecondaryTopBar`（或二级占位骨架 `PlaceholderPage`），禁止页面手写顶部栏。
+- The first-level pages use `AppTopBar` uniformly, the second-level pages use `AppSecondaryTopBar` (or the second-level placeholder skeleton `PlaceholderPage`), and handwriting on the top bar of the page is prohibited.
 
-- 新增页面时：页面主体内容放入 `Column` 的正文区域即可，顶部栏保持相同。
+- When adding a new page: The main content of the page can be placed in the text area of ​​`Column`, and the top bar remains the same.
 
-- 顶部栏下方禁止放置页面说明/描述文案；正文区域应直接展示该页面的实际内容或列表。
+- It is prohibited to place page description/description copy below the top bar; the text area should directly display the actual content or list of the page.
 
-- 页面切换动画必须保持统一：主 Screen 可见 Tab（首页可关闭；默认四页，关闭后三页）间切换使用水平弹簧移动动画；其他独立 Activity 统一**水平侧推**——进入时新页从右侧推入、上一级向左让开 30% 并压暗，退出/返回原路倒放。统一经 `ui/common/motion/PageTransitions.kt`（`startActivityWithPageTransition` / `AppScreenActivity.finish()` 已接入），不得再为单页手写窗口动画。侧推还带「景深」（只改绘制，停稳不变）：下层页面随转场压暗并向后翻折、褪色（翻折景深）——`PageDepth` 一个进度同时驱动压暗 `pageTransitionScrim(depth)` 与翻折 `depthFoldStack(…, push = depth)`，翻折只作用在页面**内容**上（页面根背景不动）；主界面只有页面区翻折（`LocalPageDepth`，`MainTabPages` 读取），**底栏不参与**（底栏样式与图标的运动一律不动，只随整个窗口一起左移与压暗）。`AppScreenScaffold` 已内置，新增 Activity 页面沿用即自动具备；不要用 XML 窗口动画给整窗缩放 / 旋转 / 模糊（会连带底栏）；也不要给新页面左缘加渐变阴影（实测像一条脏的暗带，已撤掉）。侧推曲线（`page_push.xml` 与 `MotionSprings.PushEasing`，两处数值必须一致）是单调减速曲线（0.22, 0.61, 0.36, 1）：起步就在全速、越近停位越慢；旧曲线「先加速再减速」前几帧每帧 17 → 40px，手感发黏。窗口在整窗滑入时，页面内容**不再自己淡入 / 升起**——两套动画叠在一起，页面滑动途中只有半透明的卡片影子，像发虚；`AppScreenScaffold` 在侧推进场的那段时间里关闭入场闸门（`EntranceGate`，`rememberEntranceState` 读取），闸门打开后（约 0.7s）才弹出的弹窗等照常播放入场。**下层页面的压暗 / 翻折要等新页第一帧画出才开始**（`PageTransitions.deferPush` / `notifyPushStarted`，`AppScreenScaffold` 在第一帧后通知；新页没通知时按 220ms 兜底）：新 Activity 创建 + 第一帧会占住主线程几十毫秒，若在 onPause 就开始，这段时间动画时钟已经在走，阻塞结束的第一帧会一下跳过 25~40% 的进度（像顿一下再突然变暗），与窗口侧推也不同步；同步后压暗 / 翻折从侧推出现的那一帧才起步，前几帧的增量均匀（约 0.1 / 帧）。景深的收回只在「确实被推入过下一页」之后才在 onResume 执行（`PageDepth` 观察者里的 `pushed` 标记，onPause 同步置位），普通的 onResume 不空跑补间。**新页自己也带入场效果**（`PageEnter` + `pageEnterFold`，`AppScreenActivity.pageEnter`）：侧推只有 0.4 秒，下层页面被盖住后一闪而过，只给下层页面加景深会「进得快就看不到」；新页入场时绕右缘向后倾 14° 并褪色，随滑入转正、恢复颜色，退出（`finish()`，只在第一次调用时倒放）倒放，与窗口侧推同曲线同时长，不增加任何时间；**退出倒放必须走 `PageEnter.playTo`**，它只在页面组合的作用域（`AppScreenScaffold` 里 `rememberCoroutineScope()` 绑定、离开组合时解绑，带 MonotonicFrameClock）里跑——Activity 的 `lifecycleScope` 没有帧时钟，在那里 `Animatable.animateTo` 会直接抛 `IllegalStateException`，返回时整个 App 进程崩溃重启（表现为「所有进出界面都要重新加载、超级卡顿」，曾因此发生过一次，`PageEnterTest` 守着），不要在 `lifecycleScope` / `viewModelScope` / 自建作用域里做任何 Compose 动画；系统动画倍率为 0 时直接就位；Activity 被系统重建（旋转 / 折叠屏 / 字体变化）时从「已就位」开始，不重播；**系统动画倍率为 0（不跑动画）时创建的页面同样从「已就位」开始**（`AppScreenActivity.onCreate` 必须先判定动画倍率再创建 `PageEnter`）：不播入场时进度若停在 0，页面会按「还没进来」画出来，永远停在最大倾角并褪色；新增任何「随进度驱动、可能不跑动画」的状态，初值都要取「已就位」，不要取动画起点。**从抽屉进入二级页面时整个界面一起翻折**：页面区（`depthFoldStack` 外层绕左缘翻）与抽屉窗口（`motionSheetSurface` 里的图层按同一个 `PageDepth` 进度、按窗口高度的 `DepthPivotY` 换算本图层枢轴并绕左缘翻，页面区则取自身半高）共用一个进度，抽屉的压暗与褪色盖在图层里面、跟着一起翻。抽屉的褪色**既不能用渲染效果，也不能用非可分离混合模式**：渲染效果的离屏缓冲只有 `motionSheetSurface` 的布局框那么大，而抽屉画在 Material3 的偏移之后，会被整块裁掉；`BlendMode.Saturation` 这类非可分离混合模式在联发科天玑（Mali GPU）机型上会把纯白画成黑色（抽屉条目整块变黑，随页面转场出现、返回时同样出现），所以改用 `SheetDepthDesaturateNode`：把抽屉内容录进自己持有的 `GraphicsLayer`（图层向下加高到覆盖 Material3 偏移后的抽屉），给图层挂 `ColorMatrix` 饱和度滤镜（API 31+，与页面区的褪色同档，按 5% 一档查表），景深进度为 0 时直接绘制不走图层；压暗仍盖在外层。新增效果同样不要用 Saturation / Color / Hue / Luminosity 混合模式；抽屉的翻折单独一层，不与下面的位移 / 拉伸共用枢轴（冲过停位时拉伸以底边为枢轴，共用会把抽屉拉歪）；水平枢轴取窗口左缘（抽屉比窗口窄时在布局框左侧）。翻折进度按 1/32 一档量化（`FoldSteps`，`depthFold` / `pageEnterFold` / `depthFoldLeft` 共用）：每帧都在变时，游戏页（封面网格）上抽屉打开那几帧要多花 7~10ms，量化可以让图层属性不变的帧不用重新合成。**量化不能太粗**：曾按 1/8 一档（每档 1.5°），而运动是「先快后慢」的减速曲线，最后一档要停留一百多毫秒再突然归零，看起来就是「快要抬起 / 快要落稳时顿一下才动」（所有翻折类效果——页面推入 / 返回、抽屉、弹窗、侧栏——都有）；现在 1/32 一档，最后一档不到半度。**起步要立刻**：窗口侧推从新页第一帧可见起就在走，而动画的第一帧进度恒为 0、第二帧才动；所以下层页压暗翻折与新页入场翻折起步都垫 `PushStartLead`（0.06），且不再多等一帧（实测倾角开始转正的时间从首帧后 53ms 提前到约 27ms）；返回时下一层页面在上层 `finish()` 时就开始收回（`PageTransitions.notifyPopStarted`，与窗口返回动画同一个起点），不等它 onResume。曾试过让页面点击时就提前翻折（以为能利用启动 Activity 那一百多毫秒的空档），实测没有任何效果：启动新 Activity 与旧页同在主线程，这段时间旧页根本画不出帧，已撤。
-- **动效统一规范**：页面动效统一使用 `ui/common/motion/` 工具集（`MotionSprings` 弹簧 token、`pressSquish` Q 弹按压、`staggeredEntrance` 入场、`BlurCrossfade` / `BlurVisibility` / `ExpandVisibility` 内容变换、`RollingNumberText` 数字滚动、`bounceOnChange` 图标弹一下），新增动画优先用弹簧而非固定时长缓动。动效只改变运动过程：停稳后组件的位置、尺寸、颜色、圆角与排版必须与无动效时完全一致；系统关闭动画时弹簧瞬间完成。
-- **状态反馈原语与「内容永不瞬间替换」**：除上述工具外，`ui/common/motion/FeedbackMotion.kt` 提供 `shakeOnTrigger`（输入无效 / 操作被拒绝，传失败计数器）、`breathing`（加载中 / 等待中的文字或图标）、`shimmerSweep`（仅用于有限数量的加载占位块）；`ScrollMotion.kt` 提供 `rememberScrollJellyState` + `scrollJellyHost` / `scrollJelly`（只用于卡片式宫格 / 列表，设置行不用）。文字、图标、颜色、可见性、条件显示的块的变化都应过渡而不是瞬间切换。页面调用 `BlurCrossfade` / `ExpandVisibility` 等具名入口；颜色插值由相应控件或效果入口实现。
-- **按压反馈统一**：所有可点控件都要有按压反馈，且规则统一——**单控件卡片**（卡片高度不超过约一行、里面只有一个可反馈控件）按压时**整张卡片连同里面的文字一起收拢**；**多控件合并卡片**（里面有两个及以上可反馈控件）按压某个控件时**只有那个控件自己的文字 / 值收拢**（卡片和其它行不动，参考应用设置页的「深浅色切换」）。实现：卡片统一挂 `pressSquishGroup()`，它按**内部行级反馈控件的数量**（≤ 1）加高度（≤ 约一行）判定是否整卡反馈，而不是只看高度；行级反馈**内置在条目组件里**（`SwitchPreference` / `OverlayDropdownPreference` / `ArrowPreference`，经 `Modifier.withRowPressSquish`），**调用处不要再手写** `pressSquish`——手写的也不会叠两层（`withRowPressSquish` 发现传进来的修饰符里已有行级形变就不再加）。新增条目类组件照此内置，不要让每个调用点各写各的（曾因此「有的控件有反馈、有的没有」）。带底部控件（滑条行）的行不做行级形变（拖动滑条时坐标会随图层偏移）；开关拇指拖动按**根坐标**计算位移，不受所在行正在做的按压形变影响。
-- **按压与结果同拍**：`pressSquish` 在**按下的同一帧**就开始反馈（先朝浅一档落下，45ms 内没被滚动 / 拖动接手再压到位，同一条弹簧接力、速度不断），不要再「先观望一会儿再反馈」——真实的轻点常常只有 40–80ms，那样手指按着的整个过程什么也看不到、抬手那一刻才凹一下，和抽屉 / 弹窗挤在同一帧，完全不跟手。于是一次点按是两拍：按下 = 凹下去，抬手 = Q 弹回去，同时结果面出现。被滚动接手时平静收回，不回弹。
-- **回弹的过冲不能被容器裁掉**：`pressSquish` 松手回弹会略微冲过停位（长按蓄力后松手约 3~5%，向外拉动时还会再拉长一点），卡片外面若包着会裁切到自身边界的滚动容器（`HorizontalPager` 等），冲出去的那一圈会被整齐地切掉——四个圆角变成直角、卡片像被框住一样「卡」一下（首页快捷启动卡曾因此被裁，松手回弹那几帧四个圆角都变直角）。这类容器用 `Modifier.overshootRoom(horizontal, vertical)`（`ui/common/motion/OvershootRoom.kt`）把容器放大一圈、对外布局尺寸不变，同时把同样的值作为容器的 `contentPadding`，页面内容仍是原来的大小，过冲就画在容器边界之内；横向余量要小于页间距，免得相邻页从余量里露出来（快捷启动卡：横向 9dp、纵向 6dp，页间距 10dp）。新增「按压卡片放进 Pager」的场景照此处理；不被裁切的容器（普通 `Row` / `Column` / 懒网格内部）不用加。
-- **弹窗与侧栏的遮罩 / 进场**：弹窗（`AppAlertDialog`）与侧栏的整屏遮罩只用窗口 dim（0.5，经 `syncDialogWindow(baseDimOverride = …)`，盖住状态栏与导航栏区域），不再叠一层 0.5 的自绘遮罩——原来两层叠起来约 0.8，整个页面几乎全黑，过重。例外：`AppAlertDialog(passTouchesDuringExit = true)` 仅限长按浮窗 `GameQuickActionsDialog`（其余弹窗保持默认 `false` 原有行为）——其遮罩改由窗口自绘（`drawnOnly = true`，不挂系统 `FLAG_DIM_BEHIND`，否则下层触摸会被系统 dim 整次丢弃），退场一开始即在 `DialogDimStack` 中标记退出态（`markExiting`），不再给新开浮层遗传底色。弹窗的进场弹簧是 `DialogEnterSpec`（响应 0.42s、阻尼 0.74），侧栏是 `SidePanelEnterSpec`（0.44s、0.78），不要用通用大面板进场 `surfaceEnter`（阻尼 0.2，小面板来回晃好几下显得轻浮）。
-- **长按蓄力与拒绝按压**：有长按动作的卡片在 `pressSquish(charge = true)`（与 `combinedClickable(onLongClick)` 同挂）：按住约 0.15s 后缩放随时间线性继续加深（输入直驱，不是弹簧），长按成立（时长取 `viewConfiguration.longPressTimeoutMillis`，与 `combinedClickable` 相同）的一刻弹回，手指移出触摸范围则取消蓄力；普通点按完全不出现蓄力。外观与可点控件相同但当前不可点的控件传 `pressSquish(enabled = false, refuse = true)`：按下只沉一点点（临界阻尼、无过冲），抬起（没被滚动接手）横向轻摇约 3dp 并给拒绝触觉，不改颜色。
-- **触觉门面**：新增业务动作的触觉统一经 `ui/common/motion/MotionHaptics.kt`，开关/离散滑条保留公共控件内已有的原生触觉，不在调用处叠加反馈。该门面（`ProvideMotionEnvironment` 绑定宿主）：只回应手指（距最近一次触摸 > 1.5s 的事件不震）、任意两次间隔 >= 30ms、刻度类 >= 50ms、拒绝类 200ms 内只一次；「结果类」（拒绝 / 确认 / 提示 `Kind.Notice`）300ms 内只一次，同一个动作同时给出按压结果与提示条时只震一次。只在「提交」和「越过离散边界」时震（翻页过半 / 抽屉下拉越过关闭线 / 侧栏拉过打开线 / 删除确认后消散 / 拒绝 / 抖动；长按成立沿用系统 `combinedClickable` 自带的触觉，门面不重复震），普通点按、滚动、连续接近一律不震；`shakeOnTrigger` 自带拒绝触觉，调用处不要再手写。底栏与分类栏透镜的既有触觉不动。
-- **翻页（Pager）类**：横向翻页统一用 `ui/common/motion/PagerMotion.kt`：偏移 `pageOffsetOf(page)` 驱动层差视差（背景层放大并走得慢、前景层多走一段并淡出，停稳恒等）、`rememberPagerSnapFling`（吸附用布局弹簧）、`PagerTickHaptics`（手指拖动使当前页变化时轻点一下）、`dotCloseness`（指示点宽度 / 颜色 / 光晕随连续位置变化，布局 / 绘制阶段读取，翻页途中 0 重组）。首页窄屏快捷启动是第一个使用者；封面流保持原有 3D 形变（甩动时另加顺势侧倾，见下）。
-- **应用内提示条（替代系统 Toast）**：提示一律走 `ui/common/notice/AppNotice.makeText(context, text 或 @StringRes, Toast.LENGTH_*, AppNotice.Kind.X).show()`，**不要再直接用 `Toast.makeText`**。显示为窗口顶部居中的「灵动岛」胶囊（照 mochi-compose 的灵动岛提示重写，Apache-2.0，署名见 `THIRD_PARTY_NOTICES.md`；`NoticeHost` 槽位放在页面根 `ProvideMotionEnvironment` 与每个能画到顶部的 Compose 弹窗窗口里（含妙妙工具侧栏、封面搜索与快捷方式裁剪）：弹窗打开时画在弹窗窗口里、遮罩之上，弹窗关闭时在下一层槽位原位继续，不重播进场；状态都在进程级 `NoticeCenter`，不在槽位里）。没有可用窗口时自动退回系统 Toast：没有前台界面（无界面的 Activity、后台完成）、最上层是抽屉（抽屉窗口画不到屏幕顶部，`MotionSheetEffects` 登记遮挡槽位）、槽位全部消失超过 1.5s——所以任何时候都不会丢提示。类型 `Kind` 决定图标与重音：`Success`（胶囊正文色勾）/ `Failure`（与胶囊底色配对的错误色叉，落稳后整条横摇 + 拒绝触觉，驻留 +0.8s）/ `Info`（胶囊正文色 i）/ `Limit`（操作被拒绝的说明，轻摇）；`@StringRes` 重载默认 `Auto`，按资源名关键词推断（`running/busy/full/limit/conflict/exists/already/unsupported/require` → 限制；`fail/error/unavailable/invalid/denied/missing/cannot` → 失败；`saved/imported/installed/success/done/enabled/copied/exported/written/applied/updated` → 成功；其余提示），**新代码请显式传类型**，不要依赖命名推断；字符串变量 / 结果文案传 `Info` 或按结果选类型。驻留 `max(基准, 1.2s + 55ms × 字数)`（SHORT 基准 2s、LONG 3.5s，上限 5s），手指按住提示条时暂停自动关闭的计时（未主动关闭时，松手后至少再留 0.8s）；跨页的 350ms 按实际显示时间独立计算，同条重发也不重置；同一条（同文案同类型）再来不重播进场，只轻弹一下并重新计时；不同的内容在同一容器里图标 + 文字模糊交叉替换、胶囊尺寸同步过渡；失败 / 限制类在最短驻留 1.2s 内不被成功 / 提示顶掉（排队，队列上限 2，旧的丢弃）；提示条只在自己的矩形内拦截触摸，其余区域完全穿透。**离开界面就收**：「离开当前界面」指进入二级页、退出二级页（页面 Activity 离开前台，`rememberHostEntry` 的 `ON_PAUSE` → `NoticeCenter.setResumed`），同级界面互切（底栏切页、引擎分类、弹窗开关）不算；离开时已显示满 350ms 的提示轻收淡出（由原绘制槽位收尾，旧槽位不能覆盖新提示的动画），不跟到下一个界面，刚发出不到 350ms 的（「保存后返回」这类）带到下一个界面继续显示；抽屉升起（`NoticeCover` 登记）时提示直接收掉。原因：抽屉窗口画不到屏幕顶部，提示被盖住后计时停了但没清掉，关抽屉后早已过期的提示又冒出来（从二级页返回、上一页抽屉仍开着时必现）；提示没有任何能画它的槽位超过 1.5s 才退回系统 Toast。**灵动岛的形态与手势**（常量与 mochi 原版一致）：进场是 120×36dp 的「岛」随 `NoticeCenter.appear` 长成内容大小的胶囊（自定义 `Layout` 在布局阶段按进度插值尺寸；内容透明度 `smoothstep(0.12, 0.6, appear)`；进场弹簧响应 0.4s / 阻尼 0.9），退场 190ms（`NoticeCenter.depart`：缩 3.5%、上移 18dp、灰着淡出）；按住胶囊整条放大 1.04、朝手指偏 4dp，并以手指为中心发光；上滑超过 24dp 或速度 > 600px/s 收起（与 mochi 原版一致；位移门槛仍是 dp），往下拉有橡皮筋，没有移动的松手（点按，长按后松手也算）= 收起，其余弹簧回位。手势的 `pointerInput` 必须放在图层变换**之外**，否则胶囊跟手上移的位移会把手指位置抵消掉。**配色按主题深浅**（`NoticeHost.noticeColors`）：浅色类（默认浅色、白雾玻璃）黑胶囊白字，深色类（深色模式、复古玻璃）白胶囊黑字。**投影**：整颗胶囊的两层高斯模糊（贴边小阴影 σ3dp / α0.06 + 往外衰减的大光晕 σ12dp / α0.15 / 下偏 2dp；参数是从 mochi 原版录屏逐像素量出来再拟合的，残差 < 0.6%），用 `BlurMaskFilter` 画，API 28 以下不画；**不要改回「几层渐扩的圆角矩形」**（线性衰减，会有一圈圈的环，层间边缘过于明显），也不要用系统 `shadow` / `Modifier.shadow`（底边一道实影）。**淡入淡出必须用 `CompositingStrategy.ModulateAlpha`**：默认的离屏缓冲只有胶囊布局框那么大，画在框外面的阴影会被切成一个灰方框（淡入 / 淡出时可见）。与行抖动同时出现的提示（`shakeOnTrigger` + 提示）触觉由门面去重为一次；提示出现时给一次轻点触觉（失败 / 限制类由横摇给拒绝触觉）。进度写在 `NoticeCenter.appear` / `depart`，只在图层块 / 布局块读取，提示期间 0 重组。
-- **侧栏（妙妙工具）唤出手势：子内容优先，绝不误滑出**：`rememberSidePanelSwipeModifier` 挂在主界面根布局上，分两阶段——**观察阶段在 Main 传递**（子内容先处理）只观察、不抢：手势期间只要有任何控件消费了这次手势的位移（横向分页器 / 封面流翻页、滑条与开关拇指拖动、下拉滑选、拖拽排序、竖向列表滚动、分类栏透镜、滑动删除……），侧栏就整段放弃；竖向为主 / 向左 / 多指也放弃；没人接手且已是「向右、横向位移 >= 2 倍纵向位移」后才**接管，此后改在 Initial 传递消费**每个事件（Compose 的点击只在手指移出控件或事件被消费时才取消，不吞掉的话，在卡片上横着划一下并在卡片内抬手会被当成点击）。只有从**空白背景 / 左缘留白**起手（起点落在可点击控件上的不算，它们会消费按下事件）且滑过 40dp 才唤出；起点在可点击控件上的右滑被吞掉，既不唤出也不触发点击。**不要再把侧栏手势改回一上来就在 Initial 传递判定并消费**（曾因此从首页快捷启动卡 / 滑条 / 分页器的左侧往右滑时误弹出侧栏）。新增横向可拖动控件只需正常消费自己的拖动即可，不必再向侧栏登记排除；例外只有不消费事件的自绘拖动（用 `excludeStart` 或 `SidePanelGestureExclusions`）。
-- **打断与重入**：抽屉收起途中（下沉到完全离屏之前，约 0.2 秒内）点抽屉内的条目 / 按钮 = 先把抽屉接回来再执行（`MotionSheetController.interact()` → `reopen()`），按下再拖 = 抓住抽屉从当前位置继续跟手（`dragBy` 内的 `reopenForGrab`）；收起一旦越过离屏线（抽屉当即被移出组合，此时执行动作会被取消丢失、连点还会重复启动），或页面跳转 / 交接收起已提交（`busy`），条目点击一律拒绝并给拒绝触觉。抽屉随页面被二级页盖住（`stayDuringNavigation`）时，「页面跳转已提交」的门控只撑到下层页面开始收回的那一刻（上层 `finish()` 的 `PageTransitions.notifyPopStarted`，或回到前台 RESUMED）就释放，不等压暗收完，否则返回过程中再点条目会被当成拒绝（无法再次进入 + 拒绝触觉）；推入 / 返回的起点登记按层级栈（`popLevels`）配对，连点只启动一个实例。主题揭开途中再次触发（连续切换深浅色 / 外观 / 色调轮盘确认）不再直接应用：把当前合成画面（含进行中的揭开）重新截下来当旧画面、从新的按压点重新扩散（进度时钟按代数接管，旧时钟自行结束）。
-- **加载 / 状态变化补充**：被动等待的加载转圈（页面 / 区块首次加载）一律包 `DelayedProgress`（180ms 后才用模糊 + 缩放浮现，更快加载完的场景不闪转圈）；用户刚点了按钮的进度（顶栏刮削转圈等）不要延迟。`ArrowPreference` 带 `summary` 时，摘要变化原位模糊替换（用 Miuix 槽位重载自绘标题与摘要，字号 / 字重 / 颜色与字符串重载逐像素一致，已用截图比对）。顶栏刷新类图标传 `TopBarIcon(spin = true)`：点击转一圈（目标始终是 360° 的整数倍，连点每次再转一圈）。
-- **封面流与拖拽排序补充**：封面流甩动时卡片顺势侧倾（`rememberPagerVelocity`：滚动期间逐帧低通估速，只在图层块读取，停下归零；空闲时无逐帧工作）；封面流的卡也挂 `dissolve`，删除确认后与瀑布 / 网格卡一样播放消散；滤镜链拖拽排序：拿起的行除缩放外浮起一层投影（白雾玻璃不加，随提升弹簧进出），拿起给 `MotionHaptics.Kind.LongPress`、每次换位给 `Tick`。
-- **删除消散与扯动**：删除一经确认，对象在逻辑上已经不存在，只是视觉还在播——消散期间该卡片的触摸由 `Modifier.dissolve` 自己吞掉并退出无障碍树（点击 / 长按处理器里**不要**再写 `if (dissolve.running) return` 之类的守卫）；确认后的删除用 `NonCancellable` 保证做完。卡片类删除用 `ui/common/motion/DeleteEffect.kt` 的 `DissolveState` + `Modifier.dissolve` / `dissolveTint`（先播消散再删数据；游戏库经 `dissolvingGames` 按 uri 登记）；`pressSquish` 的单个控件拖出范围后被橡皮筋「扯动」并弹回，整卡（`pressSquishGroup`，仅限约一行高的入口卡片）不扯动。这些只改变交互过程中的绘制，静止外观不变。首页「快捷启动 + 最近打开」共用同一个 `LazyVerticalGrid`，快捷启动卡是稳定 key 的整行网格项，「加载中 / 空状态 / 有记录」只替换其后的项；不要再拆成各画一份快捷启动卡的两个容器交叉淡入（删光记录时快捷启动卡会抖动）。删除消散播到约一半就删数据，补位用 `MotionTokens.reflow`。
-- **下拉条目**：设置类下拉统一使用 `ui/common/OverlayDropdownPreference.kt`，不直接 import Miuix 同名组件。右侧当前值保留原地模糊替换。按用户最新要求，下拉为无选框选择：展开后不绘制椭圆高亮、选中底色或勾选，只以文字主题色表示当前已选项；长按原条目展开或在弹层选项上长按，成立后拖动只预览候选（弹层选项全部可见、无需滚动时没有按动时长：按下的那一刻该项即进入选择状态，文字变主题色并震动一次，原已选项变回未选中样式，按下后可继续滑动改选，松手选定；需要滚动的长列表仍以长按为准），松手才一次提交。候选项文字变成主题色时震动一次，同一候选停留不重复；展开、无障碍点击、松手选定、取消与收起均不增加震动；触摸到未选项的那一刻属于切换候选，震动一次。长按前保留列表滚动，短滑、移出、禁用项、多指或系统取消不得提交。候选与业务已选值分离，`selected` 无障碍语义只反映已提交值。页内仍用 OverlayListPopup，抽屉仍用 WindowListPopup，不改库进退场动画；新增下拉照此统一。
-- **主题切换过渡**：切换深浅色、外观主题等整屏换皮的设置，把「应用新主题」交给 `ui/common/motion/ThemeReveal.kt` 的 `rememberThemeSwitch()` 返回的函数执行：先截下当前画面（半分辨率），应用新主题后从点击处向四周扩散揭开新界面：前沿是很宽的羽化渐变（没有一条清晰的圆边），叠一层主题色柔光与几粒飘散的柔光点，旧画面轻微放大后退、新主题略大地落稳；动画在新主题首次重组的重帧之后才开始计时，进度由「每帧最多推进 24ms」的帧时钟驱动（重帧不会吞掉动画的一大段）；宿主已挂在 `ProvideMotionEnvironment`，新页面自动具备，截屏失败时直接应用。**切换界面语言（应用设置「语言」）也走同一个 `rememberThemeSwitch()`**：整屏文字一起换，先截旧画面、再换语言，从点击处揭开新语言的界面（整屏文字不再各自模糊替换，见 `BlurText` 的 `animateOnLocaleChange`；选了当前语言什么都没变，不播放过渡）；今后新增任何会让整屏重组的全局设置（语言、主题、外观……）都照此接入。系统深浅色自动变化（下拉通知栏 / 定时切换）走同一套过渡：`MainActivity` 与所有 `AppScreenActivity` 子类在清单里声明 `android:configChanges="uiMode"`，由 `SystemThemeSync` 在 `onConfigurationChanged` 里先保持旧主题（`AppThemeColors.systemDarkHold`）并截下旧画面，再应用新主题、从屏幕顶部中央揭开；新增 Compose 页面 Activity 必须同样声明 `uiMode`（以及下面「屏幕旋转」要求的方向 / 尺寸项），否则系统切换会销毁重建页面、没有过渡。揭开的绘制保持「离屏图层 + `DstOut` 混合擦除」，不要改用 `clipPath(ClipOp.Difference)`（实测每帧更贵，掉帧率 0.6% → 5.7%）。 **揭开的节奏（主题 / 语言 / 配色统一，同一个控制器）**：时长按「前沿推进速度恒定」定——`revealMillis`：圆心到最远屏幕角的距离（dp）× 1.4ms，夹在 [720, 1000]ms，所以从屏幕上方的语言行、下方的深浅色行、系统自动切换（顶部中央）揭开，前沿每毫秒扫过的 dp 数一样（原来固定 900ms，上方圆心的前沿比下方快约 1/4）；进度曲线 `PathInterpolator(0.3, 0.1, 0.55, 1)`（起步柔和但立刻有反应、峰值约平均速度 1.6 倍、尾部缓收，原曲线 (0.25, 0.2, 0.2, 1) 峰值 2.5 倍）；羽化前沿外沿 = 最远角距离 × 2.0 × 进度（原 2.6：前沿太宽，整屏被擦掉的 90% 在前 0.28 秒内就完成，其余 0.6 秒是几乎看不见的拖尾，体感急促又拖沓；现在肉眼可见的扫过约占整段的 57%），远角残留的旧画面在最后 20% 进度里整体淡出收尾。度量方法：录屏逐帧与最终帧求平均差，取「完成度 10%→90%」的时间（深浅色切换：原 183ms → 现 300ms，前沿速度因圆心不同而不一的情况消除）。新增会让整屏重组的入口照旧接 `rememberThemeSwitch()`，不要在调用处自带时长 / 曲线。
-- **公共组件已内置的动效不得在页面侧重复**：`AppTopBar` 标题与 `TopBarIcon` 的页面入场（页面只需把 `AppTopBar` 放进 `ProvideEntrance`）、`AppSearchField` 的聚焦图标弹跳（编辑区域不缩放，避免水滴光标柄反复显隐；IME 提交仍委托给调用方）、`AppNavItem` 的摘要出现 / 文案替换与可用态过渡、`DialogTextButton` / `NoRipple*Button` 的可用态颜色过渡、`AppSidePanel` 条目扇出，页面侧不得再包一层同类入场或弹跳，否则会叠加两层。
-- **动效 token 与可打断**：新增 / 修改动画一律按语义选用 `ui/common/motion/MotionTokens.kt` 的 token（出现 / 消失 / 内容替换 / 布局 / 弹出 / 控件 / 按压 / 大面板进退场 / 页面 / 数值），不要随手写时长数字，保证全应用节奏一致；动画一律用弹簧并允许随时打断（从当前位置与速度转向新目标），不得用「动画进行中忽略操作」的守卫，不得在动画途中 `snapTo` 造成跳变。动画值尽量在 `graphicsLayer` / `drawBehind` / `layout` 等绘制或布局阶段读取，避免逐帧重组。
-- **常驻页面的渲染开销（性能，不改显示效果）**：HWUI 每帧都要遍历整棵渲染节点树（`prepareTree`，同时阻塞 UI 线程做同步），而主界面（四页）与引擎页（四个分类页）为了切页不卡**常驻组合**了所有页面——隐藏页 alpha=0 不可见，几十上百个图层节点照样每帧被遍历。隐藏页一律挂 `Modifier.skipDrawWhenHidden { 可见 }`（`ui/common/motion/PageVisibility.kt`，挂在页面容器的 `graphicsLayer` 之后）：容器不画内容 = 子节点不在显示列表里 = 不被遍历，页面一显现当帧再画回来；`visible` 必须是只在显隐边界翻转的 `derivedStateOf`（`alpha > HiddenPageAlpha`），不能直接读逐帧变化的 alpha，否则切页动画每帧都要重录容器的显示列表；靠 Compose 绘制回调才画出来的原生视图（WebView 首页）不参与。实测（真机 debug 包）：首页空闲时渲染线程 CPU 16.9% → 9.2%、整进程 36.8% → 28%，设置页滚动整进程 79% → 71%、卡顿帧 1.45% → 0.79%，抽屉打开卡顿帧 3.7% → 2.6%。新增「常驻多页」的容器照此处理。
-- **页面「是否在前台」别当普通参数传**：主界面页面的 `isActive` 真正有人用的只有两处——新手引导的锚点上报（只在引导期间有意义，完成后上报是空回调）与 Web 首页的暂停 / 恢复，所以 `MainTabPages` 只在引导期间（`onboarding`）或 Web 首页才传真值，其余时间传常量 `false`；否则切页时旧页和新页的根函数都因这个参数变化而整页重组（切页卡顿帧 6.7~7.1% → 1.6~4.7%，最长一帧 57~61ms → 25~36ms），锚点的位置回调节点也不再常驻。新增 Tab 页同理，不要把会随切页变化的值作为普通参数传进页面根函数。
-- **整页变换走绘制阶段图层，别写在整页容器的 `graphicsLayer` 里**：Compose 的 `RectManager` 在图层的**位置类属性**（缩放 / 位移 / 旋转 / 透视距离 / 枢轴）变化时，会把该节点整棵子树的包围盒沿每层变换重新算一遍（`insertOrUpdateTransformedNodeSubhierarchy` → `boundingRectInRoot`，O(子树节点数 × 深度)）；透明度、渲染效果、裁剪不是位置类属性，不触发。整页容器（几百个节点）上的翻折 / 切页位移与缩放每帧一次，真机 debug 包上抽屉打开 / 页面推入的每一帧多花约 3ms（主线程 20%~27%）。所以这些统一用 `ui/common/motion/DrawPhaseLayers.kt` 的 `drawPhaseLayers`（翻折：`depthFoldStack` / `pageEnterFold`）与 `TabPageMotion.kt` 的 `tabPageTransform`（主界面与引擎页切页）：变换放在自己持有的 `GraphicsLayer` 里，进度变化只改图层属性并 `view.invalidate()`，Compose 只看见恒等的外层图层。要点：①录制必须用 DrawScope 的成员扩展 `layer.record(size) { drawContent() }`，不要用带 `density / layoutDirection` 的 `GraphicsLayer.record`（它用图层自己的作用域，`drawContent()` 会直接画到外面，图层是空的，表现为「翻折 / 褪色没了」）；②读进度由 `LayerSourceReads` 的 `SnapshotStateObserver` 单独订阅，不放进 `draw()`，否则每帧重录内容；③外层要有恒等的 `graphicsLayer`（`tabPageTransform` 已有透明度层，`drawPhaseLayers` 自带），让显示列表被缓存；④代价是命中测试不再跟随变换——只适合变换期间不接收触摸、或偏移很小的整页容器；**小控件（按压形变、条目入场、滚动果冻）不要这么做**，它们的子树本来就小，多一层 RenderNode 不划算；⑤页面与抽屉共用 `FoldAxis` 的角度/透视及褪色查表；抽屉使用自己的窗口坐标枢轴。实测对照见 CHANGELOG；诊断用 `simpleperf record --call-graph dwarf` + `--children`，看 `NodeCoordinator.updateLayerParameters` 占比。
-- **重内容的二级页面分帧组合**：二级页面一次性组合太重时（应用设置约 12 个下拉 / 滑条 / 开关），新 Activity 的第一帧要 70~90ms，侧推一开始就顿一下，旧页的压暗翻折、新页的入场翻折也跟着卡。用 `rememberStagedCompose(last)` + `LazyListScope.stagedItem(order, staged) { … }`（`ui/common/StagedCompose.kt`）把列表项按组分帧放行：第一帧只组合页面骨架（第 0 组留空），之后每帧补一组，内容随页面滑入自上而下依次出现——窗口侧推由系统驱动、不受主线程拖累。只在「新页正在侧推进场」时分帧（系统重建 / 恢复一次组合完）。组号要让每组的组合成本大致相当（按卡片分，重的卡片单独一组）。真机实测（应用设置，120Hz 屏）：点击后最长一帧 69~93ms → 29~44ms，点击到侧推可见约快 50ms；代价是 6~7 个 13~16ms 的中等帧（60Hz 下都在预算内，120Hz 下算卡顿帧，卡顿帧计数反而更多）。其它很重的二级页面照此接入；列表项已经很轻的页面不要用，白白多出几帧延迟。
-- **性能度量（debug 包）**：`dumpsys gfxinfo <包名> reset` → 操作 → `dumpsys gfxinfo`（卡顿帧、分位数）+ 读 `/proc/<pid>/task/<tid>/stat` 的 utime/stime 算主线程 / RenderThread 的 CPU 占用（比卡顿帧更能反映低端设备的压力）；定位热点用 perfetto（`gfx view input wm am` 类别，`Choreographer#doFrame` 下看 `Recomposer:recompose` / `traversal` / `HardwareRenderer#syncAndDrawFrame`，渲染线程看 `prepareTree` / `Drawing`）与 `simpleperf record --app`（debug 包可直接采样，JIT 方法名可见）；需要看「每个可组合函数花多少」时临时实现 `androidx.compose.runtime.CompositionTracer` 并 `Composer.setTracer`，按 `info` 聚合自身 / 含子级耗时，用完删除。几个已知事实：debug（debuggable）包只跑解释器 + JIT，AOT 与基线配置都不生效（系统把 debuggable 包的编译过滤器强制降为 `verify`，`cmd package compile -m speed -f` 也无效），所以主线程代码量本身就是成本；同一份代码改成不可调试（`isDebuggable = false`）再 AOT（`cmd package compile -m speed -f <包名>`）后真机实测：冷启动 1.45s → 0.25~0.3s，首页空闲整进程 28% → 17%（主线程 16% → 6%），切页最长帧 24~32ms → 13~14ms，二级页推入最长帧 61~69ms → 20ms，抽屉打开卡顿帧 2.2% → 0.8%——debug 包「卡」的大头是运行时模式，不是代码；复现这个对照要先关掉 LeakCanary（它在不可调试包里启动即崩溃：`java.lang.Error: LeakCanary in non-debuggable build`，在 `src/debug/res` 里放 `leak_canary_watcher_auto_install=false`），LeakCanary 开 / 关本身对这些流程没有可测量的差别；当时的常驻粒子背景（气泡上升）约 30fps 整窗重绘，是空闲功耗的大头（空闲时整进程约 28~36% 单核），因为要保持动效显示效果，没有降帧率，每帧只能压低渲染树的开销；开着无障碍服务（如 GKD）的设备上 Compose 的语义同步会额外占用主线程，页面语义节点越少越好。；**评估「真实流畅度」不要用 debug 包**：隔离包名下直接 `TYRANOR_APPLICATION_ID=com.tyranor.next.motionv2 ./gradlew :app:assembleRelease`（没有 CI 签名时 release 用 debug 密钥签名，可覆盖安装；LeakCanary 只在 debugImplementation，不会崩），`adb install -r` 后 `adb shell cmd package compile -m speed -f <包名>`，再按同样流程测。同一份代码、同一部手机：二级页推入 / 返回的卡顿帧 5.6% → 1.5%，抽屉打开 2.8% → 0.8%，切页 3~4% → 0.6%，主线程 CPU 20% / 27% / 55% → 7% / 10% / 16%；首次进入引擎设置页最长一帧 99ms → 30ms，返回时销毁二级页 20~37ms → 5ms。用户说「第一次卡、之后几次好点」基本就是 debug 运行时的冷路径（解释执行 + JIT 未预热），不是代码里某处的问题；**进出二级页的「最后一刻」卡顿的已知来源（debug 包，真机 trace 实测）**：①返回动画收尾约 0.5s 处，系统派发 `activityDestroy`，主线程被 `performDestroy` 占住 20~37ms（几乎全是 `CompositionImpl.dispose`：几百个节点的 `onForgotten`、协程取消、懒列表节点释放，稳态下每次约 20ms），正好落在动画视觉结束之后的那几帧；释放组合无法拆开或提前（页面还在屏幕上），目前不处理；②首次进入重页面（引擎设置页，KRKR 内核约 15 个下拉 / 开关行）新 Activity 的第一帧约 90~100ms，之后各次不会更好，这是组合本身的量（解释执行下每行约几 ms），分帧组合试过（第一帧降到约 50~60ms，但每张重卡片单独要 15~46ms，落在窗口侧推刚开始的那段，等于把「开头停一下」换成「滑动中掉帧」，总量不变），已撤——只有卡片很轻、可以细分到每帧 ≤10ms 时才值得用 `StagedCompose`；③窗口侧推本身（系统驱动）在尾部是平滑的，逐帧测量页面左缘位置与内容位置都是单调衰减、倾斜约 0.35s 就不到 1 像素，不是「衔接」问题；动画结束后显示刷新率会从 120Hz 降到 30Hz（该次测试只剩 30fps 的气泡背景），属于正常的降档。真机逐帧运动分析方法：`screenrecord` 拉下来用 `ffmpeg -vf showinfo` 取时间戳，按行 / 列剖面互相关估页面位移与倾斜，`dumpsys`/perfetto 加 `android.surfaceflinger.frametimeline` 数据源看显示帧间隔与 jank 类型
-- **界面动效**：动效只有一套（原「增强」档），应用设置里没有「界面动效」选项，也没有「普通」档；`ui/common/motion/MotionMode.kt` 的 `MotionMode.enhanced` 恒为 `true`，只为保留既有判断点，新代码不要再引用它，直接写效果本身。系统关闭动画（时长倍率为 0）时由各入口自己瞬间完成。缺陷修复（如弹窗关闭后遮罩残留，见 `DialogWindowMotion.kt`）照常适用。
-- 原生 Dialog 必须由窗口宿主统一调用 `syncDialogWindow` 并在关闭时处理触摸（公共弹窗/侧栏走 `DialogWindowScrim`，搜索封面/裁剪走 `GameOverlayMotion.BindWindow` 与退出控制器），页面不要再同步一次。`AppAlertDialog` 退场期间窗口接住触摸（不再整窗放行）：退场期间落在窗口上的一次真实单击（单指、未移动超过触摸容差、未长按）会先中止退场动画，待弹窗确认离开组合后由 `ExitTapReplay` 在同一位置补发给 Activity（同一 Activity 上还有别的弹窗窗口时丢弃，避免穿透叠层弹窗；弹窗被恢复显示则作废）——否则点击落在下层控件上只会把「显示弹窗」置为已经是 true 的值，退场结束后关闭回调又把它置回 false，弹窗再也打不开。已知限制：点击恰好落在窗口被移除前后几十毫秒的空隙里时，系统会把它丢掉（实测只在退场结束前后约 ±30ms 内复现）。例外仅限长按浮窗 `GameQuickActionsDialog`（传 `passTouchesDuringExit = true`，其余弹窗保持默认 `false` 原有行为）：退场一开始就放行窗口触摸与焦点（不再「接住触摸 + `ExitTapReplay` 补发」）、遮罩改自绘（`drawnOnly`，不挂系统 dim），`DialogDimStack` 里退场窗口不再给新开浮层遗传底色，并配合 `GameScreen` / `HomeScreen` 的 `QuickActionsDialogSession`（「显示序号 + `key(序号)`」）隔离过期关闭回调。窗口宿主统一同步遮罩，页面不要再同步一次，否则平台窗口自带的背景变暗会在卡片退场后再残留一段，并在此期间拦截点击。
-- **常驻分页的列表必须按页面下标做 key（关闭首页后整页点不动的恶性 bug）**：`MainTabPages` 的页面列表随「显示首页」开关增删首页（`visiblePages`），`forEach` 里每页的 `remember { derivedStateOf … }`（`pageSettled`）和整页内容的组合状态如果不加 `key(page)`，会按「位置」错位复用——游戏页拿到首页「没停稳」的状态，选中页被判成不可交互，整页被「消费所有触摸」的挡层盖住：底栏还能切页，但所有页面内容（卡片、设置行）点不动、无障碍树里也没有页面节点；关闭首页后必现，冷启动也一样（状态流初值是默认「开」，第一次组合按四页画、随后收敛成三页，错位发生在这一次）。现在 `forEach` 内整体包 `key(page)`、`pageSettled` 用 `remember(motion)`，并在第一次组合前同步 `initHomePageEnabled`（避免先按四页画一遍）。**任何「列表 + 逐项 remember」的常驻结构，只要列表会增删头部项，都必须 key；`remember` 的值引用了外部变量就要把它写进 remember 的 key。** 诊断方法：`uiautomator dump` 看页面内容有没有节点、临时在 `SideEffect` 里打印每页的 `selected / interactive / settled / offset / alpha`。
-- **多页切换不要现场组合**：同一屏内的分页（如引擎页顶部分类）提前组合好并常驻（空闲时预组合其余页），切换时只改各页的图层位移 / 透明度；用 `AnimatedContent` 现场组合新页会在切换那一帧掉帧。引擎分类与主标签**共用效果**（`TabPagerState` 的 `pageOffset` / `pageAlpha` + 宿主的景深缩放 `TabPageMotion.DepthScale`）：整宽水平弹簧位移（`MotionTokens.page`）+ 淡入淡出弹簧（`MotionTokens.fadeIn`）+ 景深缩放 0.06，只有旧页和新页参与，分页容器 `clipToBounds`；改其一必须与 `MainTabPages` 保持一致。列表内容里不要直接捕获会随切换变化的值（改捕获 `rememberUpdatedState`），否则切换时所有页的条目一起重组。页面顶层作用域也不要读选中项：用 `derivedStateOf` / lambda 传递（`rememberTabPagerState({ selectedTab }, …)`），每个分页的外壳单独成 composable（`EnginePageHost`）、每页的列表用 `remember(engines, …)` 固定，否则切页那一帧整页重组（实测 25ms → 12ms）。几个分页叠在同一个 `Box` 里时，**当前页必须用 `zIndex` 放在最上层**（`EnginePageHost`）：命中测试从最上层的兄弟开始，排在后面的「非当前页」挡触摸层会把压在它下面的当前页的触摸整片吃掉（曾导致引擎页中间区域列表滑不动、卡片点不了，只剩最左侧一条能响应）。新增引擎：加进 `EngineLauncher.supportedEngines`，并在 `engineTabOf` 的穷举 `when` 里指定分类，其余自动生效。
-- **设置状态流订阅**：界面里读取设置类 `StateFlow`（`AppSettingsStore.*State` 等）一律用 `ui/common/SettingsState.kt` 的 `collectSettingAsState()`（随生命周期订阅），不要裸用 `collectAsState()`。设置页是另一个 Activity，盖在主界面上时主界面只是 STOPPED、组合却没停：裸订阅会让设置页里每拨一个开关，后台主界面都立刻重组（增删首页 / 引擎页四个分页 / 游戏卡片），占满同一个主线程，把设置页开关的动画挤掉（有的开关卡、有的不卡，取决于后台重组有多重；实测显示首页 99 分位 57~93ms、引擎页分类 32~46ms，改后全部 ≤ 9ms、0 卡顿帧）。例外（必须在后台也立刻生效）：界面语言 `ProvideAppLocale`、动效档 `ProvideMotionEnvironment`，以及受保护的导航文件里的导航样式 / 按钮位置。新增设置开关与设置状态流照此对齐。
-- **本轮新增的具名入口**：`rememberDelayedBusy`（`ContentMotion.kt`，忙碌态延迟 220ms 才让控件置灰，更快完成的操作不闪一下）；`DissolveState.release`（删除被回滚、卡片仍在组合时放回）；`SheetMotion.kt` 的 `bounceAtTop`（抽屉在原位时向上甩的回弹）；`EntranceState.replay` 按屏幕位置（而非挂载顺序）发放入场次序；`MotionHaptics.Kind.Notice`。新增同类效果优先复用它们。
-- **动效性能**：新增逐元素动效优先写成 `Modifier.Node`（参考 `Entrance.kt` / `PressSquish.kt`），不要用 `composed`；动画值只在图层块 / 绘制 / 布局阶段读取，图层块里读到的持有者必须是快照状态（`invalidateLayer()` 不会重新执行图层块）。`app/src/main/baseline-prof.txt` 是历史设备运行类清单扩展的类级预编译规则，原始采集身份未完整保留；来源缺口、重新采集记录与 CI 编译校验见 `ARCHITECTURE.md`「类级预编译规则」。
+- Page switching animations must be consistent: the main Screen is visible as Tab (the home page can be closed; The default is four pages (three pages after closing) and the horizontal spring movement animation is used to switch between them; Other independent activities are unified **Horizontal Side Push** - when entering, the new page is pushed in from the right, the previous page is moved 30% to the left and dimmed, and when exiting/returning, the original page is pushed backwards. Unified Sutra `ui/common/motion/PageTransitions.kt` (`startActivityWithPageTransition` / `AppScreenActivity.finish()` has been connected), it is no longer allowed to animate the single-page handwriting window. Side push also has "depth of field" (only the drawing is changed, the stop is unchanged): the lower page is darkened and folded backwards and faded with the transition (folding depth of field) - `PageDepth` One progress drives the darkening `pageTransitionScrim(depth)` and the folding `depthFoldStack(…, push = depth)` at the same time, and the folding only acts on the **content** of the page (the root background of the page does not move); The main interface only has the page area folded (`LocalPageDepth`, `MainTabPages` read), and **the bottom bar does not participate** (the movement of the bottom bar style and icons will not move, and will only move left and darken along with the entire window). `AppScreenScaffold` Already built-in, new Activity pages will automatically have it if they are used; Do not use XML window animation to scale/rotate/blur the entire window (it will take the bottom bar with it); Also don’t add a gradient shadow to the left edge of the new page (actually it looks like a dirty dark band, which has been removed). The side push curve (`page_push.xml` and `MotionSprings.PushEasing`, the two values ​​​​must be consistent) is a monotonic deceleration curve (0.22, 0.61, 0.36, 1): it starts at full speed, and the closer to the parking position, the slower; The old curve "first accelerates and then decelerates" the first few frames are 17 → 40px, which feels sticky. When the entire window slides in, the page content **no longer fades in/raises** on its own-the two sets of animations are stacked together, and there is only a translucent shadow of the card as the page slides, as if it is faint; `AppScreenScaffold` During the period of side push into the field, the admission gate is closed (`EntranceGate`, `rememberEntranceState` read), and the pop-up window that pops up after the gate is opened (about 0.7s) will play the entry as usual. **The darkening/folding of the lower page will not start until the first frame of the new page is drawn** (`PageTransitions.deferPush` / `notifyPushStarted`, `AppScreenScaffold` will be notified after the first frame; Press 220ms when there is no notification for the new page): New Activity creation + the first frame will occupy the main thread for tens of milliseconds. If it starts during onPause, the animation clock will already be running during this period. The first frame after the blocking ends will skip 25~40% of the progress (like a pause and then suddenly dimming), and it is not synchronized with the window side push; After synchronization, the dimming/folding starts from the frame when the side push occurs, and the increments of the first few frames are even (about 0.1/frame). The recovery of depth of field is only executed in onResume after "it is indeed pushed to the next page" (the `pushed` mark in the `PageDepth` observer, onPause is set synchronously), and ordinary onResume does not run tweens in vain. **The new page also brings the presence effect** (`PageEnter` + `pageEnterFold`, `AppScreenActivity.pageEnter`): Side push only takes 0.4 seconds, and the lower page will flash past after being covered. If you only add depth of field to the lower page, you will "cannot see it if you advance quickly"; When the new page enters, it tilts back 14° around the right edge and fades. As it slides in, it turns to normal and restores the color. It exits (`finish()`, only played backward when called for the first time) and plays backward. It has the same curve as the window side push and does not add any time; **To exit reverse playback, you must run `PageEnter.playTo`**, which only runs in the scope of the page combination (binding `rememberCoroutineScope()` in `AppScreenScaffold`, unbinding when leaving the combination, with MonotonicFrameClock) - Activity's `lifecycleScope` has no frame clock, There `Animatable.animateTo` will directly throw `IllegalStateException`, and the entire App process will crash and restart when returning (showing as "all entry and exit interfaces have to be reloaded, super stuck", this happened once, `PageEnterTest` guarded), Do not do any Compose animation in `lifecycleScope` / `viewModelScope` / self-built scope; When the system animation magnification is 0, it will be in position directly; When the activity is rebuilt by the system (rotation/folding screen/font change), it starts from "already in place" and does not replay; **Pages created when the system animation magnification is 0 (no animation running) also start from "In Place"** (`AppScreenActivity.onCreate` You must first determine the animation magnification before creating `PageEnter`): If the progress stops at 0 when entering without broadcasting, the page will be drawn as "Not yet in", and it will always stop at the maximum inclination angle and fade; When adding any new status that is "driven with progress and may not run animation", the initial value must be "in place", not the starting point of the animation. **When entering the second-level page from the drawer, the entire interface is folded together**: The layers in the page area (`depthFoldStack` are turned around the left edge) and the drawer window (`motionSheetSurface`) according to the same `PageDepth` progress, and according to the window height `DepthPivotY` Convert the pivot of this layer and turn it around the left edge. The page area is half its own height. They share the same progress. The darkening and fading of the drawer are covered in the layer and turned together. The fading of the drawer** cannot use rendering effects or non-separable blending modes**: the off-screen buffer of the rendering effect is only as large as the layout box of `motionSheetSurface`, and the drawer painting will be cut off entirely after the offset of Material3; `BlendMode.Saturation` This type of non-separable blending mode will paint pure white into black on MediaTek Dimensity (Mali GPU) models (the drawer entries will turn black as a whole and appear when the page transitions and returns), so use `SheetDepthDesaturateNode` instead: record the drawer content into the `GraphicsLayer` held by you (the layer is raised downward to cover the drawer after Material3 offset), Attach `ColorMatrix` saturation filter to the layer (API 31+, the same level as the fade in the page area, check the table in 5% steps), when the depth of field progress is 0, draw directly without removing the layer; The pressed darkness is still covered by the outer layer. Also do not use the Saturation / Color / Hue / Luminosity blending mode for new effects; The folding of the drawer is a separate layer and does not share the pivot axis with the displacement/stretching below (when passing through the stop position, the stretching uses the bottom edge as the pivot axis, and sharing will pull the drawer crookedly); The horizontal pivot is taken from the left edge of the window (left side of the layout box when the drawer is narrower than the window). The folding progress is quantized according to 1/32 level (shared by `FoldSteps`, `depthFold` / `pageEnterFold` / `depthFoldLeft`): the time of each frame changes. It takes 7~10ms more to open the drawer on the game page (cover grid) for frames. Quantization can prevent the frames whose layer attributes remain unchanged from being resynthesized. **Quantization should not be too rough**: I once pressed the 1/8th gear (1.5° per gear), and the movement was a deceleration curve of "fast first and then slow". The last gear had to stay for more than 100 milliseconds and then suddenly returned to zero. It looked like "pause when you are about to lift/almost fall down before moving" (all folding effects - page push/return, drawer, pop-up window, sidebar - are available); Now at 1/32 first gear, the last gear is less than half a degree. **Start immediately**: The window push starts from the time when the first frame of the new page is visible, while the progress of the first frame of the animation is always 0 and does not move until the second frame; Therefore, the start of the dark folding of the lower page and the entry folding of the new page are both offset by `PushStartLead` (0.06), and there is no need to wait for one more frame (the time when the measured tilt angle begins to turn positive is advanced from 53ms after the first frame to about 27ms); When returning, the next layer page will start to be retracted when the upper layer is `finish()` (`PageTransitions.notifyPopStarted`, the same starting point as the window return animation), without waiting for its onResume. I once tried to make the page fold in advance when it is clicked (thinking that I can take advantage of the more than 100 milliseconds of starting the Activity), but the actual test has no effect: starting the new Activity and the old page are on the same main thread. During this time, the old page cannot draw frames at all and has been removed.
+- **Uniform specifications for animations**: The page animations are unified using the `ui/common/motion/` toolset (`MotionSprings` spring token, `pressSquish` Q-bounce press, `staggeredEntrance` entry, `BlurCrossfade` / `BlurVisibility` / `ExpandVisibility` content transformation, `RollingNumberText` digital scrolling, `bounceOnChange` The icon pops up), and new animations are given priority to use springs rather than fixed-duration easing. The motion effect only changes the movement process: the position, size, color, rounded corners and layout of the component after stopping must be exactly the same as when there is no motion effect; the spring is completed instantly when the system turns off the animation.
+- **Status feedback primitives and "content will never be replaced instantly"**: In addition to the above tools, `ui/common/motion/FeedbackMotion.kt` provides `shakeOnTrigger` (invalid input/operation rejected, transmission failure counter), `breathing` (text or icon loading/waiting), `shimmerSweep` (only used for a limited number of loading placeholders); `ScrollMotion.kt` provides `rememberScrollJellyState` + `scrollJellyHost` / `scrollJelly` (only used in card grids/lists, not used in setting lines). Changes in text, icons, colors, visibility, and conditionally displayed blocks should be transitional rather than instantaneous. The page calls `BlurCrossfade` / `ExpandVisibility` and other named entrances; color interpolation is implemented by the corresponding control or effect entrance.
+- **Uniform press feedback**: All clickable controls must have press feedback, and the rules are unified - **Single control card** (the height of the card is no more than about one line, and there is only one feedback control inside). When pressed, the entire card is collapsed together with the text inside; **Multiple control merged cards** (there are two or more feedback controls inside). When a control is pressed, only the text/value of that control is collapsed (cards and other rows will not move, refer to "Dark and light color switching" on the application settings page). Implementation: Cards are hung in a unified manner `pressSquishGroup()`, which determines whether the entire card is fed back based on the number of internal row-level feedback controls (≤ 1) plus height (≤ about one row), instead of just looking at the height; row-level feedback** is built into the entry component** (`SwitchPreference` / `OverlayDropdownPreference` / `ArrowPreference`, passed `Modifier.withRowPressSquish`), **No more handwriting at the call location** `pressSquish`--Handwritten ones will not be stacked twice (`withRowPressSquish` If it is found that the incoming modifier already has line-level deformation, it will not be added). The newly added item class component is built in this way. Don't let each call point write its own thing (this was why "some controls have feedback, and some don't"). Rows with bottom controls (slider rows) do not undergo row-level deformation (coordinates will shift with the layer when dragging the slider); switching thumb dragging calculates displacement based on **root coordinates** and is not affected by the pressing deformation of the row.
+- **Press and result are shot at the same time**: `pressSquish` Start feedback at the same frame** of **pressing (drop to the shallowest level first, not rolled/drag the handler within 45ms and then press it in place, the same spring relay, continuous speed), don't "wait and see for a while before giving feedback" - the real tap is often only 40-80ms, so you can't see anything during the whole process of pressing with your finger, and it will only dent the moment you raise your hand, and the drawer / The pop-up windows are squeezed into the same frame, completely out of sync. So one click is two beats: press = sink, raise hand = Q bounce back, and the result screen appears at the same time. Calmly retracts without rebound when rolled over.
+- **The overshoot of the rebound cannot be cut off by the container**: `pressSquish` When you let go, the rebound will slightly overshoot the stop position (about 3~5% when you release it after long pressing to accumulate force, and it will stretch a little further when you pull it outward). If the card is wrapped in a rolling container, it will be cut to its own boundary (`HorizontalPager` etc.), the circle that rushes out will be neatly cut off - the four rounded corners will become right angles, and the card will be "stuck" as if it were framed (the home page quick launch card was cut because of this, and the four rounded corners will become right angles in the few frames when you let go). This type of container uses `Modifier.overshootRoom(horizontal, vertical)` (`ui/common/motion/OvershootRoom.kt`) to enlarge the container in one circle, keeping the external layout size unchanged, and at the same time using the same value as `contentPadding` of the container. The page content is still the original size, and the overshoot is drawn within the container boundary; the horizontal margin should be smaller than the page spacing to prevent adjacent pages from being exposed from the margin (quick start card: 9dp horizontally, 6dp vertically, and 10dp page spacing). The newly added scene of "Press the card and put it into the Pager" is handled in this way; containers that are not cut (ordinary `Row` / `Column` / inside the lazy grid) do not need to be added.
+- **Mask/Entry for pop-up windows and sidebars**: The full-screen mask for pop-up windows (`AppAlertDialog`) and sidebars only uses the window dim (0.5, passed through `syncDialogWindow(baseDimOverride = …)`, covering the status bar and navigation bar area), and no longer stacks a layer of self-drawn masks of 0.5 - the original two layers stacked up are about 0.8, and the entire page is almost completely black, which is too heavy. Exception: `AppAlertDialog(passTouchesDuringExit = true)` is limited to long-press floating windows `GameQuickActionsDialog` (the rest of the pop-up windows keep the default `false` original behavior) - the mask is changed to self-drawing by the window (`drawnOnly = true`, do not hang the system `FLAG_DIM_BEHIND`, otherwise the lower touch will be discarded by the system dim), exit at `DialogDimStack` Mark the exit status (`markExiting`) and no longer give the genetic background to the newly opened floating layer. The approach spring for the pop-up window is `DialogEnterSpec` (response 0.42s, damping 0.74), and the sidebar is `SidePanelEnterSpec` (0.44s, 0.78). Do not use the general large panel approach `surfaceEnter` (damping 0.2, the small panel shakes back and forth several times to look frivolous).
+- **Long press accumulation and press rejection**: The card with long press action is at `pressSquish(charge = true)` (same as `combinedClickable(onLongClick)`): After holding for about 0.15s, the zoom continues to deepen linearly with time (input direct drive, not spring), long press is established (the duration is `viewConfiguration.longPressTimeoutMillis`, and `combinedClickable` (the same) will bounce back at the same moment, and the charge will be canceled if the finger moves out of the touch range; no charge will appear at all with a normal click. Controls that have the same appearance as clickable controls but are currently not clickable control pass `pressSquish(enabled = false, refuse = true)`: Press down only a little bit (critical damping, no overshoot), lift it up (not taken over by scrolling) and shake it horizontally about 3dp and give a tactile rejection without changing the color.
+- **Tactile Facade**: Added unified haptic interface for business actions `ui/common/motion/MotionHaptics.kt`. Switches/discrete sliders retain the existing native haptics in public controls and do not superimpose feedback at the call point. This facade (`ProvideMotionEnvironment` bound to the host): only responds to fingers (events > 1.5s from the latest touch will not shock), the interval between any two times >= 30ms, scale type >= 50ms, rejection type only once in 200ms; "result type" (rejection/confirmation/prompt `Kind.Notice`) only once in 300ms, and the same action only gives the press result and prompt bar once. It only vibrates when "submit" and "crossing the discrete boundary" (turning the page halfway / pulling down the drawer across the closing line / pulling the sidebar past the opening line / dissipating / rejecting / shaking after deletion confirmation; long press to establish the inheritance system `combinedClickable` Built-in haptic, the facade does not vibrate repeatedly), ordinary clicks, scrolls, and continuous approaches will not vibrate; `shakeOnTrigger` Built-in rejection tactile, no more handwriting at the call point. The existing tactile properties of the bottom column and category column lenses remain unchanged.
+- **Page (Page) category**: unified use for horizontal page turning `ui/common/motion/PagerMotion.kt`: Offset `pageOffsetOf(page)` Drive layer difference parallax (the background layer zooms in and moves slowly, the foreground layer moves a little longer and fades out, stops and waits), `rememberPagerSnapFling` (layout spring for adsorption), `PagerTickHaptics` (tap when dragging the finger to change the current page), `dotCloseness` (indicator point width / Color/glow changes with successive positions, read during layout/drawing phase, 0 reorganized during page turning). The homepage narrow screen quick launch is the first user; the cover flow maintains the original 3D deformation (plus a sideways tilt when swinging, see below).
+- **In-app prompt bar (replacing system Toast)**: When prompted, always use `ui/common/notice/AppNotice.makeText(context, text 或 @StringRes, Toast.LENGTH_*, AppNotice.Kind.X).show()`, **Do not use `Toast.makeText`** directly. Displayed as the "Smart Island" capsule centered at the top of the window (rewritten according to mochi-compose's Smart Island prompt, Apache-2.0, signature see `THIRD_PARTY_NOTICES.md`; `NoticeHost` The slot is placed at the page root `ProvideMotionEnvironment` with every Compose that can be drawn to the top In the pop-up window (including the Miaomiao tool sidebar, cover search and shortcut cropping): when the pop-up window is opened, it is drawn in the pop-up window and above the mask. When the pop-up window is closed, it continues in the next slot and does not replay the entry; the status is at the process level `NoticeCenter`, not in the slot). Automatically return to the system Toast when there is no available window: there is no foreground interface (interface-less Activity, background completion), the top layer is a drawer (the drawer window cannot be drawn at the top of the screen, `MotionSheetEffects` registers occlusion slots), and all slots disappear for more than 1.5 seconds - so no prompts will be lost at any time. Type `Kind` Determine the icon and accent: `Success` (capsule text color hook) / `Failure` (wrong color cross paired with the capsule background color, the whole roll + reject touch, dwell +0.8s) / `Info` (capsule text color i) / `Limit` (Instructions for operation rejected, shake gently); `@StringRes` Overload the default `Auto`, inferred by resource name keywords (`running/busy/full/limit/conflict/exists/already/unsupported/require` → restriction; `fail/error/unavailable/invalid/denied/missing/cannot` → failure; `saved/imported/installed/success/done/enabled/copied/exported/written/applied/updated` → success; other prompts), **New code please pass the type explicitly**, do not rely on naming inference; string variable/result copy transfer `Info` Or select the type according to the result. Dwell `max(基准, 1.2s + 55ms × 字数)` (SHORT baseline 2s, LONG 3.5s, upper limit 5s), pause the automatic shutdown timing when pressing the prompt bar with your finger (when it is not actively closed, leave at least 0.8s after letting go); 350ms for cross-page It is calculated independently based on the actual display time, and the same article will not be reset if it is reposted; the same article (same copy, same type) will not be replayed again, only flicked and retimed; different content in the same container, icon + text fuzzy cross-replacement, capsule size synchronous transition; failure/restriction category is not successful within the shortest stay of 1.2s/prompt top (queue, queue upper limit 2, old discard); the prompt bar only intercepts touches within its own rectangle, and the rest of the area is completely penetrated. **Close after leaving the interface**: "Leave the current interface" refers to entering the second-level page and exiting the second-level page (the page activity leaves the foreground, `rememberHostEntry` of `ON_PAUSE` → `NoticeCenter.setResumed`). Mutual switching of interfaces at the same level (bottom bar page cutting, engine classification, pop-up window switching) does not count; the full 350ms has been displayed when leaving. The prompt closes and fades out (ending from the original drawing slot, the old slot cannot overwrite the animation of the new prompt), and does not follow the next interface. The prompt that has just been sent for less than 350ms (such as "return after saving") is taken to the next interface and continues to be displayed; when the drawer is raised (`NoticeCover` registration), the prompt is directly closed. Reasons: The drawer window cannot be drawn at the top of the screen. After the prompt is covered, the timer stops but is not cleared. The expired prompt pops up again after closing the drawer (must appear when returning from the second-level page and the drawer on the previous page is still open); the prompt that there is no slot that can draw it will be returned to the system Toast after more than 1.5 seconds. **The form and gesture of the smart island** (constants are consistent with the original mochi): the entry is a 120×36dp "island" that grows into a content-sized capsule (custom `Layout` interpolates the size according to the progress in the layout stage; content transparency `smoothstep(0.12, 0.6, appear)`; entry spring response 0.4s / damping 0.9), exits 190ms (`NoticeCenter.depart`: shrink 3.5%, move up 18dp, fade out in gray); press and hold the entire capsule to enlarge 1.04, tilt 4dp towards the finger, and light up with the finger as the center; slide up more than 24dp or the speed > 600px/s to collapse (consistent with the original mochi version; the displacement threshold is still dp), there is a rubber band when you pull it down, and if you let go without moving (it counts if you press it a little, or release it after a long press) = it closes, and the rest of the springs return. The gesture `pointerInput` must be placed outside the layer transformation**, otherwise the displacement of the capsule and the hand will offset the finger position. **Color color according to theme depth** (`NoticeHost.noticeColors`): light color type (default light color, white fog glass) black capsule with white text, dark type (dark mode, retro glass) white capsule with black text. **Projection**: Two layers of Gaussian blur of the entire capsule (small shadow on the edge σ3dp / α0.06 + large halo attenuated outward σ12dp / α0.15 / downward bias 2dp; parameters are measured pixel by pixel from the original mochi screen recording and then fitted, residual < 0.6%), drawn with `BlurMaskFilter`, API 28 Do not draw the following; **Do not change back to "several layers of gradually expanding rounded rectangles"** (linear attenuation, there will be circles of rings, and the edges between layers are too obvious), and do not use the system `shadow` / `Modifier.shadow` (a solid shadow at the bottom). **Fade in and out must use `CompositingStrategy.ModulateAlpha`**: The default off-screen buffer is only as big as the capsule layout box, and the shadow drawn outside the box will be cut into a gray box (visible when fading in/out). For prompts that appear simultaneously with line jitter (`shakeOnTrigger` + prompt), the haptic change is from facade deduplication to once; when the prompt appears, a light touch is given (failure/restriction type is changed from roll to reject haptic). The progress is written in `NoticeCenter.appear` / `depart`, only read in layer block/layout block, prompt period 0 reorganization.
+- **Sidebar (Miaomiao Tool) calls out gestures: sub-content takes priority and never slides out by mistake**: `rememberSidePanelSwipeModifier` Hang on the root layout of the main interface, divided into two stages - **observation stage is passed in Main** (sub-content is processed first) only observe, do not grab: during the gesture, as long as any control consumes the displacement of this gesture (horizontal pager / Cover flow page turning, slider and switch thumb drag, drop-down sliding selection, drag sorting, vertical list scrolling, category bar lens, sliding delete...), the side column is abandoned entirely; the vertical main / left / multi-finger is also abandoned; no one takes over and only takes over after "right, horizontal displacement >= 2 times vertical displacement", and then changes to Initial to pass and consume ** each event (Compose The click is only canceled when the finger moves out of the control or the event is consumed. If it is not consumed, swiping horizontally on the card and raising your hand within the card will be regarded as a click). It can only be called out if it starts from **blank background/left margin** (the starting point falls on the clickable control, they will consume the press event) and slides past 40dp; the right sliding starting point on the clickable control is swallowed, neither calling out nor triggering the click. **Don’t change the sidebar gesture back to passing judgment and consumption in Initial** (because of this, the sidebar accidentally popped up when sliding to the right from the left side of the homepage quick launch card/slider/paginator). To add a horizontal draggable control, you only need to consume your own drag normally, and there is no need to register the exclusion in the sidebar; the exception is only self-drawn drag that does not consume events (use `excludeStart` or `SidePanelGestureExclusions`).
+- **Interruption and re-entry**: Click the item/button in the drawer while the drawer is being retracted (before it sinks completely off the screen, within about 0.2 seconds) = bring the drawer back first and then execute it (`MotionSheetController.interact()` → `reopen()`), press and drag = grab the drawer and continue following it from the current position (within `dragBy`) `reopenForGrab`); once the fold crosses the off-screen line (the drawer is immediately removed from the combination, the execution action will be canceled and lost, and the connection point will be started repeatedly), or the page jump/handover has been submitted (`busy`), clicks on the items will be rejected and a rejection touch will be given. When the drawer is covered by the secondary page (`stayDuringNavigation`), the gate control of "Page jump has been submitted" will only be released at the moment when the lower page starts to be retracted (upper level `finish()` to `PageTransitions.notifyPopStarted`, or return to the front desk RESUMED). Otherwise, clicking on the entry during the return process will be regarded as rejected (cannot enter again + reject touch); push / The returned starting point registration is paired according to the hierarchical stack (`popLevels`), and only one instance is started by connecting the dots. Triggering again during the theme unveiling (continuously switching between dark and light colors/appearance/hue wheel to confirm) is no longer directly applicable: the current composite screen (including the unveiling in progress) is cut off again as the old screen, and re-diffused from the new pressing point (the progress clock takes over algebraically, and the old clock ends on its own).
+- **Loading/Status Change Supplement**: Passive waiting loading circles (first loading of pages/blocks) will always include `DelayedProgress` (blur + zoom will be used after 180ms to appear, and scenes that load faster will not flash circles); the progress of the button that the user has just clicked (top bar scraping circle, etc.) should not be delayed. When `ArrowPreference` comes with `summary`, the summary changes are replaced by in-situ fuzzy replacement (use the Miuix slot to overload the self-drawn title and summary, the font size/weight/color is consistent with the string overload pixel by pixel, and have been compared with screenshots). The top bar refresh icon is passed to `TopBarIcon(spin = true)`: Click to rotate in one circle (the target is always an integer multiple of 360°, and each time you connect the dots, it will rotate in one circle).
+- **Supplement to cover flow and drag sorting**: The card tilts sideways when the cover flow is shaken (`rememberPagerVelocity`: frame-by-frame low-pass speed estimation during scrolling, only reads in layer blocks, stops and resets to zero; no frame-by-frame work when idle); the card of the cover flow also hangs `dissolve`, delete and confirm with waterfall / The grid card plays and disappears like a grid card; the filter chain is dragged and sorted: in addition to zooming, the picked up line will float a layer of projection (the white fog glass is not added, and it comes in and out with the lifting spring). When picked up, it will be `MotionHaptics.Kind.LongPress`, and each time it is transposed, it will be `Tick`.
+- **Delete Dissipation and Pulling**: Once the deletion is confirmed, the object no longer exists logically, but the visual is still playing - during the dissipation period, the touch of the card is swallowed by `Modifier.dissolve` itself and exits the accessibility tree (click/long press the handler **do not** write guards such as `if (dissolve.running) return` again); the deletion after confirmation is guaranteed to be completed with `NonCancellable`. To delete cards, use `ui/common/motion/DeleteEffect.kt`’s `DissolveState` + `Modifier.dissolve` / `dissolveTint` (dissipate first and then delete the data; the game library is registered by `dissolvingGames` by uri); `pressSquish` After a single control was dragged out of the range, it was "tugged" by the rubber band and bounced back. The entire card (`pressSquishGroup`, only the entry card about one row high) did not pull. These only change the drawing during interaction, the static appearance remains unchanged. The home page "Quick Launch + Recently Opened" shares the same `LazyVerticalGrid`. The Quick Launch Card is a whole row of grid items with stable keys. "Loading/Empty Status/Recorded" only replaces the subsequent items; do not split it into two containers with each Quick Launch Card drawn and cross-faded (the Quick Launch Card will shake when all records are deleted). Delete the data when the dissipation is about halfway through, and use `MotionTokens.reflow` to fill in the gaps.
+- **Drop-down entry**: Use `ui/common/OverlayDropdownPreference.kt` uniformly for setting class drop-down, and do not directly import Miuix components with the same name. The current value on the right is left in place for fuzzy replacement. According to the latest user requirements, the drop-down selection is for no selection box: after expansion, no ellipse is drawn to highlight, background color or check, only the text theme color is used to indicate the currently selected options; long-press the original item to expand or long-press on the pop-up option. Once established, drag only preview the candidate (all pop-up options are visible, no need to There is no pressing time when scrolling: the moment you press, the item will enter the selection state, the text will change to the theme color and vibrate once, and the original option will return to the unselected style. After pressing, you can continue to slide to change selections, and let go to select; long lists that need to be scrolled will still be subject to long pressing), and you will only submit once when you release. When the candidate text changes to the theme color, it will vibrate once, and the same candidate will not be repeated; expansion, barrier-free click, release selection, cancellation and collapse will not increase the vibration; the moment when an unoption is touched, it is a switching candidate and will vibrate once. List scrolling is retained before long pressing, short swipe, move out, disabled items, multiple fingers or system cancellation are not allowed to submit. Candidates are separated from business selected values, and `selected` accessibility semantics only reflect submitted values. The page still uses OverlayListPopup, and the drawer still uses WindowListPopup. The library entry and exit animations are not changed; new drop-downs will be unified accordingly.
+- **Theme Switching Transition**: Switch between dark and light colors, appearance themes and other full-screen reskin settings, and leave "Apply new theme" to `ui/common/motion/ThemeReveal.kt`'s `rememberThemeSwitch()` The returned function is executed: first capture the current picture (half resolution), apply the new theme, and then spread it from the clicked point to reveal the new interface: the front edge is a very wide feather gradient (without a clear round edge), overlay a layer of theme color soft light and a few scattered soft light points, the old picture is slightly enlarged and retreated, and the new theme is slightly stabilized; the animation starts timing after the reframe of the new theme's first reorganization, and the progress is advanced by "Maximum advancement per frame" 24ms" frame clock driver (re-frame will not eat up a large section of the animation); the host has been hung at `ProvideMotionEnvironment`, the new page will automatically have it, and it will be applied directly when the screenshot fails. **Switching the interface language (application setting "Language") also follows the same method `rememberThemeSwitch()`**: change the entire screen text together, first take a screenshot of the old screen, then change the language, and open the interface of the new language from the click (the entire screen text is no longer blurred and replaced individually, see `animateOnLocaleChange` of `BlurText`; nothing changes when the current language is selected, no transition is played); any new global settings (language, theme, appearance...) that will reorganize the entire screen in the future will be accessed accordingly. The automatic change of system dark and light colors (pull-down notification bar/scheduled switching) follows the same set of transitions: `MainActivity` and all `AppScreenActivity` subclasses are declared in the list `android:configChanges="uiMode"`, starting from `SystemThemeSync`. In `onConfigurationChanged`, first keep the old theme (`AppThemeColors.systemDarkHold`) and capture the old screen, then apply the new theme and open it from the top center of the screen; add a new Compose page Activity `uiMode` must also be declared (as well as the orientation/size items required by "Screen Rotation" below), otherwise the system switch will destroy the reconstructed page and there will be no transition. The uncovered drawing remains "off-screen layer + `DstOut` Hybrid Erase", do not switch to `clipPath(ClipOp.Difference)` (actually measured more expensive per frame, frame drop rate 0.6% → 5.7%). **Rhythm of unveiling (theme/language/color matching is unified, the same controller)**: The duration is set by "Constant forward speed" - `revealMillis`: The distance from the center of the circle to the farthest corner of the screen (dp) × 1.4ms, sandwiched between [720, 1000]ms, so from the language line at the top of the screen, the dark and light color lines at the bottom, and the system's automatic switching (top center), the number of dp swept by the frontier per millisecond is the same (originally fixed 900ms, the leading edge of the upper center of the circle is about 1/4 faster than the lower one); progress curve `PathInterpolator(0.3, 0.1, 0.55, 1)` (soft start but immediate response, peak value about 1.6 times the average speed, slow tail retraction, original curve (0.25, 0.2, 0.2, 1) peak value 2.5 times); outer edge of the feathering front = farthest angular distance × 2.0 × progress (original 2.6: The front edge is too wide, 90% of the entire screen is erased in the first 0.28 seconds, and the remaining 0.6 seconds is an almost invisible tail, which feels rushed and dragged out; now the visible sweep accounts for about 57% of the entire segment), and the remaining old pictures in the far corners fade out in the last 20% of the progress. Measurement method: Calculate the average difference between the screen recording frame by frame and the final frame, and take the time of "completion 10% → 90%" (dark and light color switching: original 183ms → now 300ms, eliminating the difference in frontier speed due to different center points of the circle). The new addition will allow the entrance to the whole screen reorganization to be connected to `rememberThemeSwitch()`. Do not bring its own duration/curve at the call point.
+- **The built-in animations of public components must not be repeated on the page side**: `AppTopBar` title and `TopBarIcon` page entry (the page only needs to put `AppTopBar` into `ProvideEntrance`), `AppSearchField` focus icon bouncing (the editing area does not scale to avoid the water drop cursor handle appearing and disappearing repeatedly; IME submission is still entrusted to the caller), `AppNavItem` summary appearance / Copy replacement and available state transition, `DialogTextButton` / `NoRipple*Button` available state color transition, `AppSidePanel` entry fan-out, the page side must not include another layer of similar entry or bounce, otherwise two layers will be superimposed.
+- **Animation tokens and interruptible**: All new/modified animations must use `ui/common/motion/MotionTokens.kt` tokens semantically (appearance/disappearance/content replacement/layout/pop-up/control/press/large panel entry/exit/page/ value), do not write down the duration number randomly, and ensure that the rhythm of the entire application is consistent; animations must use springs and are allowed to be interrupted at any time (from the current position and speed to a new target). Guards that "ignore operations while animation is in progress" are not allowed, and jumps are not allowed in the middle of the animation `snapTo`. Animation values ​​should be read in the drawing or layout stages such as `graphicsLayer` / `drawBehind` / `layout` to avoid frame-by-frame reorganization.
+- **Rendering overhead of the resident page (performance, without changing the display effect)**: HWUI must traverse the entire rendering node tree (`prepareTree`, and block the UI thread for synchronization) every frame, and the main interface (four pages) and engine page (four category pages) all pages in order to avoid page switching **resident combination** - the hidden page alpha=0 is invisible, and dozens or hundreds of layer nodes are still traversed every frame. Hidden pages will always be hung up `Modifier.skipDrawWhenHidden { 可见 }` (`ui/common/motion/PageVisibility.kt`, hung after `graphicsLayer` in the page container): the container does not draw content = the child nodes are not in the display list = are not traversed, and the page will be drawn back when the frame appears; `visible` must only flip at the visible and hidden boundary `derivedStateOf` (`alpha > HiddenPageAlpha`), and cannot be read directly to change frame by frame. alpha, otherwise the display list of the container will be re-recorded for each frame of the page-cutting animation; the native view (WebView homepage) drawn by the Compose drawing callback will not participate. Actual measurement (real machine debug package): When the homepage is idle, the rendering thread CPU 16.9% → 9.2%, the entire process 36.8% → 28%, the setting page scrolling process 79% → 71%, the frame freeze 1.45% → 0.79%, the drawer open frame freeze 3.7% → 2.6%. The new "resident multi-page" container is handled in this way.
+- **Do not pass "whether the page is in the foreground" as an ordinary parameter**: There are only two places where people really use `isActive` on the main interface page - the anchor point reporting for novice guidance (only meaningful during the boot period, and the report after completion is an empty callback) and the pause/resume of the Web homepage, so `MainTabPages` only faxes the value during the boot period (`onboarding`) or the Web homepage, and passes constants at other times. `false`; Otherwise, when the page is cut, the root functions of the old page and the new page will be reorganized due to this parameter change (the page cut frame is 6.7~7.1% → 1.6~4.7%, the longest frame is 57~61ms → 25~36ms), and the position callback point of the anchor point is no longer permanent. The same applies to adding a new Tab page. Do not pass values ​​that will change with page switching as ordinary parameters into the page root function.
+- **Full-page transformation is done in the drawing stage layer, do not write it in `graphicsLayer` of the full-page container**: Compose's `RectManager` When the **position class attribute** (zoom/displacement/rotation/perspective distance/pivot) of the layer changes, the bounding box of the entire subtree of the node will be recalculated along each layer transformation (`insertOrUpdateTransformedNodeSubhierarchy` → `boundingRectInRoot`, O(number of subtree nodes × Depth)); transparency, rendering effects, and cropping are not position attributes and are not triggered. Folding/page cutting displacement and scaling on the whole page container (hundreds of nodes) are done once per frame. Each frame of drawer opening/page push on the real machine debug package takes about 3ms more (20%~27% of the main thread). Therefore, these are unified with `drawPhaseLayers` of `ui/common/motion/DrawPhaseLayers.kt` (folding: `depthFoldStack` / `pageEnterFold`) and `tabPageTransform` of `TabPageMotion.kt` (main interface and engine page switching): the transformation is placed in the `GraphicsLayer` held by you, and the progress change only changes the layer properties and `view.invalidate()`, Compose Only the outer layer of identity is visible. Key points: ① Recording must use the member extension `layer.record(size) { drawContent() }` of DrawScope, do not use `GraphicsLayer.record` with `density / layoutDirection` (it uses the layer's own scope, `drawContent()` will be drawn directly to the outside, the layer is empty, and it appears as "folded/faded"); ② The reading progress is determined by `LayerSourceReads` `SnapshotStateObserver` Subscribe separately and do not put `draw()`, otherwise the content will be re-recorded every frame; ③The outer layer must have an equal `graphicsLayer` (`tabPageTransform` already has a transparency layer, `drawPhaseLayers` Comes with it), so that the display list is cached; ④ The cost is that the hit test no longer follows the transformation - only suitable for full-page containers that do not receive touches during the transformation, or have small offsets; **Don't do this for small controls (press deformation, entry entry, scrolling jelly)**, their subtrees are inherently small, and one more layer of RenderNode is not cost-effective; ⑤ The page and the drawer share the `FoldAxis` angle/perspective and fade lookup table; the drawer uses its own window coordinate pivot. For actual measurement comparison, see CHANGELOG; for diagnosis, use `simpleperf record --call-graph dwarf` + `--children` to see the `NodeCoordinator.updateLayerParameters` ratio.
+- **Second-level page frame combination with heavy content**: When the one-time combination of the secondary page is too heavy (approximately 12 drop-downs/sliders/switches are set in the application), the first frame of the new activity will take 70~90ms. There will be a pause at the beginning of the side push, and the dark folding of the old page and the entry folding of the new page will also be stuck. Use `rememberStagedCompose(last)` + `LazyListScope.stagedItem(order, staged) { … }` (`ui/common/StagedCompose.kt`) to release the list items into grouped frames: only the page skeleton is combined in the first frame (the 0th group is left blank), and then each frame is filled with one group, and the content appears sequentially from top to bottom as the page slides in - the window push is driven by the system and is not hindered by the main thread. Only split frames when "new page is pushing sideways" (system rebuild/restore is combined once). The group numbers should be such that the combination costs of each group are roughly the same (divided by cards, with heavy cards in a separate group). Actual measurement on a real machine (application settings, 120Hz screen): the longest frame after clicking is 69~93ms → 29~44ms, and the click to side push is about 50ms faster; the cost is 6~7 medium frames of 13~16ms (all within the budget at 60Hz, but at 120Hz, the frame count is even higher). Other very heavy secondary pages can be accessed in the same way; do not use pages whose list items are already very light, as this will cause a few extra frames of delay.
+- **Performance measurement (debug package)**: `dumpsys gfxinfo <包名> reset` → Operation → `dumpsys gfxinfo` (stuck frame, quantile) + read utime/stime of `/proc/<pid>/task/<tid>/stat` to calculate the CPU usage of the main thread/RenderThread (more reflective of the pressure of low-end devices than stuttering frames); use perfetto to locate hot spots (`gfx view input wm am` category, `Choreographer#doFrame` see below `Recomposer:recompose` / `traversal` / `HardwareRenderer#syncAndDrawFrame`, for the rendering thread, see `prepareTree` / `Drawing`) and `simpleperf record --app` (the debug package can be sampled directly, and the JIT method name is visible); when you need to see "how much each combinable function costs", temporarily implement `androidx.compose.runtime.CompositionTracer` and `Composer.setTracer`, press `info` Aggregation of itself/containing children is time-consuming and should be deleted when used up. Several known facts: the debug (debuggable) package only runs the interpreter + JIT, and neither AOT nor baseline configuration takes effect (the system forcibly reduces the compilation filter of the debuggable package to `verify`, `cmd package compile -m speed -f` is also invalid), so the amount of main thread code itself is the cost; the same code is changed to non-debuggable (`isDebuggable = false`) and then AOT (`cmd package compile -m speed -f <包名>`). Real machine test: cold start 1.45s → 0.25~0.3s, the entire idle process of the homepage is 28% → 17% (main thread 16% → 6%), the longest frame for page cutting is 24~32ms → 13~14ms, the longest frame for secondary page push is 61~69ms → 20ms, the drawer opening lag frame is 2.2% → 0.8% - debug The bulk of the package "stuck" is the runtime mode, not the code; to reproduce this comparison, you must first turn off LeakCanary (it crashes when started in the non-debuggable package: `java.lang.Error: LeakCanary in non-debuggable build`, put `leak_canary_watcher_auto_install=false` in `src/debug/res`). LeakCanary on/off itself has no measurable difference in these processes; the resident particle background (bubble rising) at that time was about 30fps Whole-window redrawing accounts for the bulk of idle power consumption (the whole process consumes about 28~36% of single-core when idle). Because the dynamic display effect must be maintained without lowering the frame rate, each frame can only reduce the cost of the rendering tree. The semantic synchronization of Compose on devices with accessibility services (such as GKD) enabled will additionally occupy the main thread. The fewer semantic nodes on the page, the better. ; **Do not use the debug package to evaluate "real fluency"**: Directly `TYRANOR_APPLICATION_ID=com.tyranor.next.motionv2 ./gradlew :app:assembleRelease` under the name of the isolation package (when there is no CI signature, the release is signed with the debug key, which can overwrite the installation; LeakCanary is only in debugImplementation and will not crash), `adb install -r` and then `adb shell cmd package compile -m speed -f <包名>`, and then test according to the same process. The same code, the same phone: 5.6% → 1.5% stuck frames for secondary page push/return, 2.8% → 0.8% for drawer opening, 3~4% → 0.6% for page cutting, 20% / 27% / 55% main thread CPU → 7% / 10% / 16%; the longest frame when entering the engine settings page for the first time is 99ms → 30ms, and the secondary page is destroyed when returning. 20~37ms → 5ms. Users said that "the first time it stuck, but it got better several times after that" is basically the cold path during debug runtime (explained execution + JIT not warmed up), not a problem somewhere in the code; **Known sources of "last minute" stuck in and out of the secondary page (debug package, real machine trace measurement)**: ① About 0.5s after the end of the return animation, the system dispatches `activityDestroy`, and the main thread is occupied by `performDestroy` 20~37ms (almost all `CompositionImpl.dispose`: `onForgotten` of hundreds of nodes, coroutine cancellation, lazy list node release, about 20ms each time in steady state), which falls exactly in the frames after the end of the animation visual; the release combination cannot be disassembled or advanced (the page is still on the screen), and is not processed currently; ②Enter the heavy page for the first time (engine settings page, about 15 drop-down/switch lines in the KRKR kernel) New Activity The first frame is about 90~100ms, and it will not be better each time. This is the amount of the combination itself (about how many ms per line is explained in the execution). I have tried the frame-by-frame combination (the first frame is reduced to about 50~60ms, but each heavy card alone takes 15~46ms. It falls at the beginning of the window side push, which is equivalent to changing "pause at the beginning" to "drop frames during sliding", the total amount remains unchanged). It has been withdrawn - only the cards are very light and can be subdivided into ≤10ms per frame. It is worth using only when `StagedCompose`; ③ The window push itself (system driver) is smooth at the end. When measured frame by frame, the left edge position of the page and the content position are monotonically attenuated and tilted for about 0.35s to less than 1 pixel, which is not a "connection" problem. After the animation ends, the display refresh rate will drop from 120Hz to 30Hz (only the bubble background of 30fps is left in this test), which is a normal downshift. Real machine frame-by-frame motion analysis method: `screenrecord` Pull it down and use `ffmpeg -vf showinfo` to get the timestamp, and estimate the page displacement and tilt according to the row/column profile cross-correlation, `dumpsys`/perfetto Add `android.surfaceflinger.frametimeline` to the data source to see the display frame interval and jank type
+- **Interface animation**: There is only one set of animations (the original "enhanced" file), there is no "interface animation" option in the application settings, and there is no "normal" file; `MotionMode.enhanced` of `ui/common/motion/MotionMode.kt` is always `true`, just to retain the existing judgment points, do not reference it in new code, write the effect itself directly. When the system closes the animation (duration multiplier is 0), each entrance will complete it instantly. Bug fixes (such as the mask remaining after the pop-up window is closed, see `DialogWindowMotion.kt`) are still applicable.
+- The native Dialog must be uniformly called by the window host `syncDialogWindow` and handle the touch when closing (public pop-up window/sidebar goes `DialogWindowScrim`, search cover/cropping goes `GameOverlayMotion.BindWindow` and exits the controller), and the page should not be synchronized again. `AppAlertDialog` The window receives the touch during the exit (the whole window is no longer released): A real click on the window during the exit (single finger, no movement beyond the touch tolerance, no long press) will first abort the exit animation, and after the pop-up window confirms leaving the combination, `ExitTapReplay` will be reissued to the Activity (the same Activity) at the same position Discard when there are other pop-up windows on the window to avoid penetrating the overlapping pop-up windows; the pop-up window will be invalidated when it is restored to display) - otherwise, clicking on the lower control will only set the "Show Pop-up Window" to the value that is already true. After exiting, close the callback and set it back to false, and the pop-up window will never be opened again. Known limitation: When the click happens to fall within a few tens of milliseconds before and after the window is removed, the system will discard it (actual measurements only occur within about ±30ms before and after the exit ends). Exceptions are limited to long-press floating windows `GameQuickActionsDialog` (pass `passTouchesDuringExit = true`, other pop-up windows keep the default `false` original behavior): release the window touch and focus at the beginning of exit (no longer "catch touch + `ExitTapReplay` reissue"), change the mask to self-painting (`drawnOnly`, do not hang system dim), `DialogDimStack` The exit window will no longer give a new floating layer genetic background, and will cooperate with `GameScreen` / `HomeScreen`’s `QuickActionsDialogSession` ("display serial number + `key(序号)`") isolation expiration to close the callback. The window host synchronizes the mask uniformly, and the page should not be synchronized again, otherwise the background dimming of the platform window will remain for a period after the card exits, and clicks will be intercepted during this period.
+- **The list of resident paging must be keyed according to the page index (a vicious bug that the whole page cannot be clicked after closing the homepage)**: The page list of `MainTabPages` is added or deleted with the "Show Homepage" switch to add or delete the homepage (`visiblePages`). If the combined status of `remember { derivedStateOf … }` (`pageSettled`) and the whole page content of each page in `forEach` is not added `key(page)`, will press "Position" for misplaced reuse - the game page will be in the "unstoppable" state of the homepage, the selected page will be judged as non-interactive, and the entire page will be covered by the "Consumption All Touches" barrier: the bottom bar can still cut pages, but all page content (stuck) (film, settings row) cannot be clicked, and there are no page nodes in the accessibility tree; it will appear after closing the homepage, and the same is true for cold start (the initial value of the status flow is the default "on", the first combination is drawn on four pages, and then converges to three pages, the misalignment occurs this time). Now `forEach` is integrated with `key(page)` and `pageSettled` using `remember(motion)`, and synchronized with `initHomePageEnabled` before the first combination (to avoid drawing four pages first). **Any resident structure of "list + item-by-item remember" must be keyed as long as the list adds or deletes header items; if the value of `remember` refers to an external variable, it must be written into the key of remember. ** Diagnosis method: `uiautomator dump` Check whether there are nodes in the page content, and temporarily print `selected / interactive / settled / offset / alpha` of each page in `SideEffect`.
+- **Do not combine on-site when switching between multiple pages**: The paging in the same screen (such as the top category of the engine page) has been combined in advance and is permanent (the remaining pages are pre-combined when idle). When switching, only the layer displacement/transparency of each page is changed; using `AnimatedContent` to combine new pages on-site will cause the frame to drop at the switching frame. Engine classification and main tag **Shared effects** (`TabPagerState` of `pageOffset` / `pageAlpha` + host's depth of field scaling `TabPageMotion.DepthScale`): full width horizontal spring displacement (`MotionTokens.page`) + fade spring (`MotionTokens.fadeIn`) + depth of field scaling 0.06, only old and new pages participate, paging container `clipToBounds`; any change must be consistent with `MainTabPages`. Do not directly capture the values ​​that will change with switching in the list content (change capture `rememberUpdatedState`), otherwise the entries of all pages will be reorganized together when switching. Do not read the selected items in the top-level scope of the page: use `derivedStateOf`/lambda to pass (`rememberTabPagerState({ selectedTab }, …)`), the shell of each page is separately composable (`EnginePageHost`), and the list of each page is fixed with `remember(engines, …)`, otherwise the whole page will be reorganized in the frame of the page cut (actual measurement 25ms → 12ms). When several pages are stacked in the same `Box`, the current page must be placed on the top with `zIndex` (`EnginePageHost`): the hit test starts from the top brother, and the "non-current page" blocking touch layer at the back will eat up the touch of the current page underneath it (it once caused the list in the middle area of ​​the engine page to not slide, the card to click, and only the leftmost one could respond). New engine: Add `EngineLauncher.supportedEngines`, and specify the category in `engineTabOf`’s exhaustive `when`, and the rest will take effect automatically.
+- **Set status stream subscription**: When reading the setting class `StateFlow` (`AppSettingsStore.*State`, etc.) in the interface, always use `ui/common/SettingsState.kt` and `collectSettingAsState()` (with life cycle subscription). Do not use `collectAsState()` naked. The settings page is another Activity. When it is overlaid on the main interface, the main interface is just STOPPED, but the combination does not stop: Naked subscription will cause every switch in the settings page to be turned, and the background main interface will be reorganized immediately (adding and deleting the four pages of the homepage/engine page/game card), occupying the same main thread, and crowding out the animation of the settings page switch (some switches are stuck, and some are not, depending on the level of background reorganization; actual measurements show that the 99th percentile of the homepage is 57~93ms, and the engine page is classified 32~46ms, after modification all ≤ 9ms, 0 frames). Exceptions (must take effect immediately in the background): interface language `ProvideAppLocale`, animation file `ProvideMotionEnvironment`, and navigation style/button position in protected navigation files. The new setting switches and setting status flow are aligned accordingly.
+- **Newly added named entrances in this round**: `rememberDelayedBusy` (`ContentMotion.kt`, the busy state delays 220ms before the controls are grayed out, and operations completed faster do not flash); `DissolveState.release` (delete is rolled back, and cards are put back when they are still combined); `bounceAtTop` of `SheetMotion.kt` (rebound when the drawer is thrown upward when it is in its original position); `EntranceState.replay` The admission order is issued according to the screen position (not the mounting order);`MotionHaptics.Kind.Notice`. When adding similar effects, reuse them first.
+- **Animation performance**: New element-by-element animations are written first as `Modifier.Node` (refer to `Entrance.kt` / `PressSquish.kt`), do not use `composed`; animation values ​​are only read in the layer block/drawing/layout phase, and the holder read in the layer block must be in the snapshot state (`invalidateLayer()` will not re-execute the layer block). `app/src/main/baseline-prof.txt` is a class-level precompilation rule that extends the historical device running class list. The original collection identity is not completely preserved; for source gaps, re-collection records and CI compilation verification, see `ARCHITECTURE.md` "Class-level precompilation rules".
 
-- 组件统一圆角由应用设置「应用圆角调整」控制（**5–50dp，十档：5/10/15/20/25/30/35/40/45/50，默认 15dp**），默认外观、复古玻璃与白雾玻璃共用该值；列表项卡片、功能项卡片、弹窗等圆角组件统一引用 `theme/AppShapes.kt`：
-  `AppComponentShape`、Miuix 组件用 `AppComponentCornerRadius`、
-  抽屉顶部用 `AppSheetTopShape`；禁止再散落圆角字面量。外观风格不得自带圆角默认值或按风格覆盖该设置。
-- 游戏页的瀑布、网格和封面流卡片经 `AppShapes.kt` 的 `gameCardShape` 取值，裁切与玻璃描边共用该形状。「游戏卡片单独圆角」默认关闭，跟随应用圆角；开启后使用保存的独立值。
+- The unified rounded corners of components are controlled by the application setting "Apply Rounded Corner Adjustment" (**5-50dp, ten levels: 5/10/15/20/25/30/35/40/45/50, default 15dp**). The default appearance, retro glass and white fog glass share this value; list item cards, function item cards, pop-up windows and other rounded corner components are uniformly referenced `theme/AppShapes.kt`:
+  `AppComponentShape`、For Miuix components `AppComponentCornerRadius`、
+  Use `AppSheetTopShape` for the top of the drawer; no more rounded literals are allowed. Appearance styles must not have their own rounded corner defaults or override this setting per style.
+- The waterfall, grid and cover flow cards of the game page are passed the value of `AppShapes.kt` to `gameCardShape`, and the crop and glass stroke share this shape. "Game card individual rounded corners" is turned off by default, and the rounded corners are applied accordingly; when turned on, the saved independent values ​​are used.
 
-- **屏幕旋转（平板横竖屏）**：所有 Compose 页面 Activity（`MainActivity` 与 `AppScreenActivity` 子类）在清单里统一处理 `orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density`，旋转或调整显示密度不重建界面；系统字体大小变化仍按平台默认行为重建。`ScreenRotationHost` 把虚拟窗口从旧尺寸过渡到新尺寸并等比贴进真实窗口。轻内容按虚拟窗口排版；书架、藏书阁和后台常驻页通过 `Modifier.rotationMorphBlock(freeze)` 在第一帧记录最终约束，之后只等比缩放，不逐帧重排。该修饰符放在 `fillMaxWidth()` / `weight()` 等尺寸修饰符之后，常驻页按是否隐藏传 `freeze`。`ScreenRotationSync` 在 `super.onConfigurationChanged` 前尝试用 `PixelCopy` 截取半分辨率旧画面，最多等待 80ms，位图盖住首帧并在前 28% 淡出；不要用显示列表替代位图。截屏失败时直接按最终尺寸布局；若上一段过渡仍在进行，则从当前视口接力，只缩放最终布局。藏书阁改变列数时，`rememberCatalogAnchorOnReflow` 保留视口正中的书。平板最小宽度须 ≥ 600dp 且系统动画开启；分屏、输入法和折叠状态变化不触发该转场。过渡通常为 0.52s，时钟每帧最多推进 24ms，过渡期间不接收触摸。
-- **游戏页「书架」的版式（平板）**：舞台又宽又高（宽 ≥ 560dp、高宽比 ≥ 1.15，即平板竖屏）时封面放大到舞台宽的 62%（`COVER_WIDTH_RATIO_TALL`）、书架（含倒影）最多占舞台高的 88%，多出的高度一半垫在搁板下面（抬高底板，`TALL_STAGE_RAISE`）、其余留在上面——不再是封面只占舞台一半高、上面一大片空；手机与平板横屏不变。下方信息行里两张卡（宽屏的「我的书架」卡与 ADV 对话框）由 `ShelfInfoLayout` 排：上沿与下沿都对齐、**等高**（名牌悬出对话框上沿的一截不算卡高，左边的卡高度跟着对话框走，内容自己放不下时才更高）。藏书阁里书柜视口的上缘不是一刀切：书柜内容（和变形层里飞出视口的卡片）在上缘用 `DstIn` 渐隐一小段（`shelfCatalogTopFade`），与检索台之间不再隔着一道硬线；检索台里不设「重置」（抽屉与空书柜的「展示全部游戏」负责清筛选）。
-- **书架上的书与搁板只入场一次、藏书阁收起的交接**：书架的书盒与搁板的 `staggeredEntrance` 传 `replay = false`（`Entrance.kt`）：主界面切走再切回游戏页时 `EntranceState.replay` 不再让它们消失重立（看起来像整排书重新加载），只有第一次出现播入场；下方卡片等照常重播。藏书阁收起（点选 / 关闭）时飞行编队落位的最后一小段（走到全程 92% 起，`shelfCatalogHandoffAlpha`）书架上真正的书就开始浮现，投影 / 倒影的回归（`shelfCatalogGroundAlpha`）也比翻开的书更早更缓，飞行编队再用 140ms 淡出——书脊上的烫线、菱饰与脚下的影子随书落位一起出现，不是飞完了才一下子冒出来。
-- **倒角豁免（游戏盒）**：游戏页「游戏盒」风格书架上的盒子封面（`ui/game/GameShelfMotion.kt` 的 `ShelfBoxShapes`）是画出来的实物（精装书 / 游戏盒），不是组件：封面开口那一侧两角用固定比例的斜切倒角（`GameShelf.kt` 的 `shelfChamfer`，4–8dp，不随「应用圆角调整」变化），书脊与相接处一律直角。翻开的书（`ShelfBook.kt`）是同一本实物：封板沿用这一倒角（按书架那一盒放大到书的大小），书页切得更小一点（封板倒角减去两道板边 `BOOK_LIP` 再加 `BOOK_PAGE_CUT_SLACK`，夹在封板倒角的 35%–100% 之间；叠页细边顺着倒角斜过去），同属本豁免。豁免只限这几处的盒子 / 书的轮廓，书架上的卡片、气泡、书页上的按钮与条目等照常用 `AppComponentShape`；封面上的启动球（`ShelfPlayBadge`，单层 38dp 的圆球，不带文字、不套圈）与书签丝带（`ShelfCoverRibbon`，只挂上次游玩的那一本）是封面上的实物小件，同属本豁免（球用 `CircleShape`）。
+- **Screen rotation (tablet horizontal and vertical screens)**: All Compose page activities (`MainActivity` and `AppScreenActivity` subcategories) are processed uniformly in the list `orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density`. Rotating or adjusting the display density does not rebuild the interface; system font size changes are still rebuilt according to the platform's default behavior. `ScreenRotationHost` Transition the virtual window from the old size to the new size and paste it into the real window proportionally. Light content is typeset according to the virtual window; bookshelf, library and background resident pages pass `Modifier.rotationMorphBlock(freeze)` to record the final constraints in the first frame, and then only scale proportionally and not rearrange frame by frame. This modifier is placed after the size modifiers such as `fillMaxWidth()` / `weight()`, and the permanent page will pass `freeze` according to whether to hide it. `ScreenRotationSync` Try to use `PixelCopy` to capture the old half-resolution picture before `super.onConfigurationChanged`, wait up to 80ms, the bitmap covers the first frame and fades out in the first 28%; do not use the display list instead of the bitmap. When the screenshot fails, the layout is directly based on the final size; if the previous transition is still in progress, the transition is taken from the current viewport and only the final layout is scaled. When the library changes the number of columns, `rememberCatalogAnchorOnReflow` retains the book in the center of the viewport. The minimum width of the tablet must be ≥ 600dp and the system animation is turned on; split screen, input method and folding state changes do not trigger this transition. Transitions are typically 0.52s, the clock advances up to 24ms per frame, and no touches are received during the transition.
+- **Game page "bookshelf" layout (tablet)**: When the stage is wide and high (width ≥ 560dp, aspect ratio ≥ 1.15, that is, tablet vertical screen), the cover is enlarged to 62% of the stage width (`COVER_WIDTH_RATIO_TALL`), and the bookshelf (including reflection) occupies at most the height of the stage 88%, half of the extra height is placed under the shelf (raise the base plate, `TALL_STAGE_RAISE`), and the rest is left on top - no longer the cover only occupies half the height of the stage, leaving a large area of space above; the horizontal screens of mobile phones and tablets remain unchanged. The two cards in the information row below (the widescreen "My Bookshelf" card and the ADV dialog box) are arranged by `ShelfInfoLayout`: the upper and lower edges are aligned and **equal in height** (the part where the nameplate hangs out from the upper edge of the dialog box does not count as the height of the card. The height of the card on the left follows the dialog box, and is higher only when the content cannot fit on its own). The upper edge of the viewport of the bookcase in the library is not uniform: the content of the bookcase (and the cards flying out of the viewport in the deformation layer) are faded out for a short section (`shelfCatalogTopFade`) using `DstIn` on the upper edge, and there is no longer a hard line between the bookcase and the search table; there is no "reset" in the search table ("Show All Games" for drawers and empty bookcases is responsible for clearing and filtering).
+- **The books and shelves on the bookshelf only enter once, and the handover of the library is folded**: The `staggeredEntrance` of the bookshelf and the shelf `replay = false` (`Entrance.kt`): `EntranceState.replay` will no longer make them disappear and re-establish when the main interface is switched away and then switched back to the game page (it looks like the whole row of books is reloaded). Only the first playback entry will appear; the cards below are replayed as usual. When the library is folded (clicked/closed), in the last short period of the flight formation's position (from 92% of the way, `shelfCatalogHandoffAlpha`), the real books on the bookshelf begin to appear, and the return of the projection/reflection (`shelfCatalogGroundAlpha`) is also earlier and slower than the open book. The flight formation takes another 140ms. Fade out - the hot lines, rhombuses on the spine and the shadows under the feet appear together with the placement of the book, rather than appearing all at once after flying.
+- **Bevel exemption (game box)**: The box cover on the "Game Box" style bookshelf on the game page (`ui/game/GameShelfMotion.kt` of `ShelfBoxShapes`) is a drawn physical object (hardcover book/game box), not a component: the two corners on the opening side of the cover are chamfered with a fixed ratio of bevel cuts (`GameShelf.kt` of `shelfChamfer`, 4-8dp, does not change with "Apply Fillet Adjustment"), the spine and junction are always at right angles. The open book (`ShelfBook.kt`) is the same physical book: the cover uses this chamfer (enlarged to the size of the book according to the box on the bookshelf), and the pages are cut a little smaller (the cover chamfer minus two board edges `BOOK_LIP` plus `BOOK_PAGE_CUT_SLACK`, sandwiched between 35%-100% of the cover chamfer; the thin edge of the overlapping pages slants along the chamfer), both belong to this exemption. The exemption is limited to the outline of the box/book in these places. The cards, bubbles on the bookshelf, buttons and entries on the pages are still used `AppComponentShape`; the activation ball on the cover (`ShelfPlayBadge`, single layer 38dp The ball, without words or loops) and the bookmark ribbon (`ShelfCoverRibbon`, only the book I played with last time) are small physical items on the cover, and both fall under this exemption (balls are used for `CircleShape`).
 
-- **平板侧栏**：`isSideRailLayout()`（`isTabletScreen()` 命中且应用设置「平板侧边栏」开关开启，默认开）命中时主导航移到侧边（`ui/common/AppNavigationRail.kt`）：侧栏形态按外观风格取该主题「经典 MD 导航栏」（原「默认导航栏」）形态（默认与白雾玻璃用 Material3 侧栏，复古玻璃用悬浮玻璃柱），液态玻璃两档与「悬浮按钮」不适配侧栏；侧栏占布局宽度，底部留白归零。选中态图标动画统一用 `ui/common/NavigationTabIcon.kt`。
+- **Tablet Sidebar**: `isSideRailLayout()` (`isTabletScreen()` hits and the "Tablet Sidebar" switch of the application setting is turned on, the default is on) When hit, the main navigation moves to the side (`ui/common/AppNavigationRail.kt`): The sidebar shape takes the shape of the theme's "Classic MD Navigation Bar" (formerly "Default Navigation Bar") according to the appearance style (the default is Material3 with white fog glass) Sidebar, retro glass uses suspended glass columns), the two levels of liquid glass and the "floating button" are not suitable for the sidebar; the sidebar occupies the width of the layout, and the bottom space is returned to zero. The selected icon animation is unified with `ui/common/NavigationTabIcon.kt`.
 
-- **圆角豁免（液态玻璃 · 透镜底栏）**：应用设置「导航栏样式」选到「液态玻璃 · 透镜」后挂载的
-  `ui/common/glass/EnhancedLiquidGlassNavigation.kt`（栏体 / 图标副本行 / 移动透镜三处）使用
-  `theme/AppShapes.kt` 的 `AppNavCapsuleShape`（胶囊，圆角 = 半高），为本项目为该样式既定的连续胶囊轮廓，为有意设计。
-  **该组件内也必须统一引用 `AppNavCapsuleShape`，不得就地新建等价的圆角形状**；该豁免仅限该组件，其余组件不得援引。
+- **Rounded Corner Exemption (Liquid Glass·Lens Bottom Bar)**: Mounted after selecting "Liquid Glass·Lens" in the application settings "Navigation Bar Style"
+  `ui/common/glass/EnhancedLiquidGlassNavigation.kt`(column/icon copy row/moving lens three places) use
+  The `theme/AppShapes.kt` of the `AppNavCapsuleShape` (capsule, rounded corners = half height), the continuous capsule outline established for this style for this project, was intentionally designed.
+  **This component must also reference `AppNavCapsuleShape` uniformly, and equivalent fillet shapes must not be created on the spot**; this exemption is limited to this component, and other components cannot be invoked.
 
-- **圆角豁免（悬浮按钮导航）**：「导航栏样式 = 悬浮按钮」后挂载的 `ui/common/FloatingGlassNavButton.kt`
-  主按钮与弧上导航项使用 `CircleShape`（圆形是本样式既定形态），为有意设计；该豁免仅限该组件，其余组件不得援引。
-  **材质固定为液态玻璃的浅 / 深两档**（浅色 = 白玻璃、深色 = 深色玻璃），**只按 `AppThemeColors.isDark` 取档，
-  不随外观风格（默认 / 复古玻璃 / 白雾玻璃）分档**（本样式自带固定观感，是 3.5 节「组件必须走动态常量」的豁免；
-  固定色取自 `theme/Color.kt` 的 `FloatingNavGlassSurface` / `FloatingNavGlassSurfaceDark` /
+- **Rounded corner exemption (floating button navigation)**: `ui/common/FloatingGlassNavButton.kt` mounted after "Navigation bar style = floating button"
+  The main button and navigation items on the arc use `CircleShape` (circle is the established form of this style), which is an intentional design; this exemption is limited to this component, and other components cannot be invoked.
+  **The material is fixed to two levels of liquid glass: light/dark** (light = white glass, dark = dark glass), **Just press `AppThemeColors.isDark` to select the level.
+  Does not follow the appearance style (default/retro glass/white fog glass) binning** (This style comes with a fixed look and feel, which is an exemption from Section 3.5 "Components must use dynamic constants";
+  The fixed color is taken from `theme/Color.kt`’s `FloatingNavGlassSurface` / `FloatingNavGlassSurfaceDark` /
   `GlassUnselected` / `FloatingNavGlassUnselectedDark`，
-  沿用原版图标，图标强调色与接近光效跟随主题色，触边使用半透明主题色玻璃覆盖），组件内不得引入 `AppThemeColors` 的**风格**判断（深浅取档是允许且必须的）。
-  **长按拖动位置**：位置以归一化坐标存 `AppSettingsStore`（安全区内换算，见 `floatingNavPositionPx` /
-  `clampFloatingNavPosition`），展开方向按象限自适应（`floatingNavArcStartAngle`），设置页有「重置悬浮按钮位置」；
-  收起时长按展开并连续滑选；展开后长按主按钮收起并进入自由移动，同一手指可持续拖动。
-  展开后单点子控件切页保持展开，连续滑选松手确认后收起；主控件维持 64dp，主子图标统一为 28dp。
-  展开位置固定，触碰子控件不得带动其它子控件移动；圆球靠近时只缩放并按固定间距限制相交。
-  页面点击由共同父层观察，事件不得消费：同一次点击同时收起导航并执行页面选项，不铺全屏拦截层。
-  触觉反馈保留展开/收起、确认选中、长按进入移动与实际落位；接近、移入或切换子控件候选时不得震动。
-  悬浮按钮在平板也保持圆球导航，弧形半径与选项尺寸按安全区自适应；其它样式的平板侧栏规则不变。
+  The original icon will be used. The accent color and close-light effect of the icon will follow the theme color, and the touch edges will be covered with translucent theme-colored glass). The **style** judgment of `AppThemeColors` shall not be introduced in the component (dark and light files are allowed and required).
+  **Long press and drag position**: The position is stored in normalized coordinates `AppSettingsStore` (for conversion within the safe zone, see `floatingNavPositionPx` /
+`clampFloatingNavPosition`), the expansion direction is adaptive according to the quadrant (`floatingNavArcStartAngle`), and the settings page has "Reset floating button position";
+  When collapsing, press and hold to expand and continuously slide to select; after expanding, press and hold the main button to collapse and enter free movement, and the same finger can continue to drag.
+  After expansion, the single-point sub-control will remain expanded when switching pages, and it will be collapsed after continuous sliding to confirm. The main control will remain at 64dp, and the main and sub-icons will be unified at 28dp.
+  The expansion position is fixed, and touching a sub-control must not cause other sub-controls to move; when the ball is close, it only scales and intersects according to a fixed spacing limit.
+  Page clicks are observed by the common parent layer, and events must not be consumed: the same click simultaneously collapses the navigation and executes page options, and does not lay out a full-screen interception layer.
+  Tactile feedback retains expansion/folding, confirmation of selection, long press to move and actual placement; it must not vibrate when approaching, moving into or switching sub-control candidates.
+  The floating button also maintains ball navigation on tablets, and the arc radius and option size are adaptive according to the safe zone; the rules for other styles of tablet sidebars remain unchanged.
 
-- **圆角豁免（应用内提示条）**：`ui/common/notice/NoticeHost.kt` 的「灵动岛」胶囊（`NoticeSurface`）使用 `CircleShape`（圆角 = 半高，随尺寸从「岛」长成内容大小时始终是完整胶囊），为该提示既定形态，有意设计；该豁免仅限该组件，其余组件不得援引。
+- **Rounded corner exemption (in-app prompt bar)**: `ui/common/notice/NoticeHost.kt`'s "Smart Island" capsule (`NoticeSurface`) uses `CircleShape` (rounded corner = half height, always a full capsule when growing from "island" to content size), which is the established form of the prompt and intentionally designed; this exemption is limited to this component, and other components cannot be invoked.
 
-- 标准应用弹窗使用 `AppAlertDialog`（全屏封面搜索与裁剪等专用窗口见上方窗口宿主规则），背景由动态主题常量决定、圆角统一取 `AppComponentShape`：默认浅色通常为白底，深色模式使用 `NavWhite`，玻璃风格使用对应面板材质；不得写死白色或圆角数值。原生按键编辑器的明文豁免仍仅限该页与游戏内按键层。
+- Standard application pop-up windows use `AppAlertDialog` (for dedicated windows such as full-screen cover search and cropping, see the window host rules above), the background is determined by dynamic theme constants, and the rounded corners are uniformly selected from `AppComponentShape`: the default light color is usually a white background, dark mode uses `NavWhite`, and the glass style uses the corresponding panel material; white or rounded corner values ​​​​are not allowed to be written. The clear text exemption for the native key editor is still limited to this page and the in-game key layer.
 
-## 游戏操作与「游戏盒」翻开的书（强制）
+## Game operation and the book opened in the "Game Box" (mandatory)
 
-游戏的操作（启动文件、搜索封面、游玩状态、存档管理、在线补丁、引擎设置……与「启动游戏」）有两个宿主：其它卡片风格与首页用底部操作抽屉（`GameActionsSheet`），「游戏盒」风格轻点正中那一盒时书从书架上飞出、翻开，书页就是操作面板（`ui/game/ShelfBook.kt` 的 `ShelfOpenBook`，运动在 `ShelfBookMotion.kt`）。两者是同一套操作的两种摆法，约束如下：
+There are two hosts for game operations (starting files, searching cover, game status, archive management, online patching, engine settings... and "Start Game"): other card styles and the home page use the bottom operation drawer (`GameActionsSheet`), and the "Game Box" style. When you tap the box in the middle, the book flies out of the bookshelf and is opened, and the book pages are the operation panel (`ui/game/ShelfBook.kt`'s `ShelfOpenBook`, and the movement is in `ShelfBookMotion.kt`). The two are two pendulum methods of the same set of operations, and the constraints are as follows:
 
-- **操作只定义一处**：条目、显示条件、弹窗、跳转与启动流程全部写在 `GameScreen.kt` 的 `GameActions` 里（`GameActionItem` + `GameActionsUi`），抽屉与书只负责摆放。**新增 / 修改选项只改 `GameActions`**（加一条稳定 `key` 的 `GameActionItem`；「进入下一级页面」的条目 `showArrow = true`），书和抽屉自动同时生效；不得在 `ShelfBook.kt` 或抽屉里单独加条目、复制点击逻辑或另写显示条件。宿主差异只经 `GameActionsHost`（`interact` / `leaving` / `openDetails` / `onGameLaunched` / `close`）表达。
-- **选项打开的下一级界面必须接入书**（书打开期间不得出现另开的窗口）：
-  - 弹窗一律用 `AppAlertDialog`：书经 `LocalAppDialogHost` 接管，弹窗自动成为书的下一页（目录翻过去露出它；返回键、点书外空白、往右拖都先翻回来再交付 `onDismissRequest`；按钮照 `LocalDialogExit` 约定「先翻回再执行」）。选项流程里不得直接开 `Dialog` / `Popup` 窗口或 `ModalBottomSheet`。
-  - 必须自绘窗口的界面（目前是 `CoverSearchDialog`）自己检查 `LocalAppDialogHost`：有宿主时把标题 / 正文 / 按钮交给 `AppDialogSpec`，窗口版与书页版共用同一份标题、正文、按钮组合（不复制两份 UI）；只有关闭类按钮随 `LocalDialogExit` 退场（搜索、返回上一级等用 `LocalDialogExit provides null` 剥离），等待中不可关闭用 `dismissEnabled = false`，书页里的「二级先回一级」用 `BackHandler` 注册在书的窗口里，正文需要占满剩余高度时 `textScrollEnabled = false`。照此接入后，书页上的标题格自动换成书里的宋体，正文与按钮保持界面字体。
-  - **能改成书页的二级界面就改成书页**：目前存档管理（`SaveManagementDialog`）与 Kirikiri 的在线补丁（`KrkrOnlinePatchDialog`）已改成书页——内容与二级页面是同一份（`SaveManagementContent` / `KrkrOnlinePatchContent`，`inBook` 区分顶栏、边距与条目底色），书里用 `AppAlertDialog` 承载（章名 + 内容 + 页脚「关闭」，其中的确认弹窗继续往后翻），条目在 `LocalAppDialogHost != null` 时 `showArrow = false`。新增同类页面照此接入，不要再为书另做一套。
-  - 还没改成书页的二级页面（目前只有引擎设置）进二级页面（Activity）一律经 `GameActionsHost.openDetails`，并且在条目的 `onClick` 里同步调用：书**不翻页**，直接走全局界面切换动画（侧推），书留在原处、回来时仍摊开着目录；只有这些条目带 `showArrow = true`（目录行尾 › 箭头；管理分栏的行与已改成书页的章都没有箭头）。不要在条目里直接 `startActivity` 绕过宿主，也不要先异步再调 `openDetails`。
-  - 撤掉一页的同时打开新的一页（如选好封面来源 → 搜索封面）由书自动处理成「往前翻页」，调用方照常改状态即可。
-  - 提示一律 `AppNotice`（书的窗口里有 `NoticeHost`，提示画在书上面）。
-- **条目随时可能增删**：异步状态（外部引擎退出待确认、运行模块能力刷新、模块设置加载……）会在书翻开时插入或撤掉条目。书的目录按 `key` 原位展开 / 收起、章号与当前值模糊替换，行高按一页六章均分（30–42dp），超出时滚动并在被截住的一边淡出；新增条目不用为此另做处理，但 `key` 必须稳定且唯一，不要用下标或会随状态变化的值。
-- **材质跟外观主题走**：目录行 / 管理行按下的荧光笔是纸上的暖墨（`theme/Color.kt` 的 `ShelfBookMarker`：亮纸琥珀褐、暗纸奶黄），不用主题色；书页统一由 `ShelfBookPaper` 画（默认浅色白卡 / 深色卡、复古玻璃深色玻璃 + 发丝描边且装订线一侧不描、白雾玻璃页面底图 + 白纱），纸纹、装订弯曲与鼓起、叠页细边、书页倒角都在里面；书页内容不得自带背景或卡片底。衬纸（封面内侧）取封面主色按当前外观压暗 / 提亮，封板取封面主色压暗；书用到的中性色与透明度在 `theme/Color.kt`（`ShelfBookPageEdge` / `ShelfBookShade` / `ShelfBookMarker` / `ShelfBookGlowAlpha`），不在页面里散写。主题色实底的「启动游戏」按钮文字与图标固定白色。书不登记 `LocalSheetBackdrop`（背后的页面不下沉、不褪色），是有意的豁免：书从书架上那一盒起飞、落回原位，页面一下沉起飞与落回的锚点就错位了；遮罩与身后的封面色柔光由书自己的窗口画——遮罩整个自绘（`syncDialogWindow(drawnOnly = true)`，不用系统的窗口 dim）：系统的 dim 是一块系统层的「暗层」，窗口退场期间它还在，系统会按「被别的来源的半透明层盖住」把落在下面书架上的触摸整次丢掉，合上途中就点不了、拨不动书架。**书摊开期间页面不做景深（下沉 / 翻折 / 褪色）**：`ShelfOpenBook` 调 `SuppressPageDepth()`，在**宿主层**统一关掉本页的 `depthFoldStack`（含书里弹出的弹窗、抽屉、二级页），书里以后新增的任何控件自动沿用，不需要各自处理；背后的页面被整本书盖住，这些效果只剩一次整页离屏渲染的开销。合上途中书的窗口不接触摸（`passTouchesThrough`）：点回这一本从此刻的样子接着翻开（`ShelfBookStage.reopenClosing`），拨动书架 / 点别的书让合上的书就地淡出（`interruptClosing`），不用等动画放完。
-- **排版**：书页按 2:3（`BOOK_PAGE_ASPECT`，比书架上 3:4 的封面高挑；起飞时从那一盒的比例舒展过来，封面图按当时的横纵比补偿不变形）。手机竖屏右页尽量占满屏宽、左页只露出靠书脊的一窄条（`BOOK_LEFT_PEEK`），两页放得下（平板 / 横屏）时整本居中摊开、左页贴题签；很矮的窗口（手机横屏、分屏）书页放宽到最矮正方形，尽量让一页至少 `BOOK_COMFORT_PAGE_WIDTH` 宽（窗口本身更窄、更矮时除外），正文区矮于 `BOOK_PAGE_COMPACT_HEIGHT` 时整页一起滚动（不是只滚目录）。右页从上到下：扉页书名栏（第几本 · 引擎、书名、原名）→ 双线 → 三格数据 → 目录 → 「启动游戏」。书里印出来的字（目录、章名、书名栏、题签、数据、启动按钮）用宋体 `BookSerif` / `BookSerifBold`（直接载入系统的 Noto Serif CJK，有的系统把通用 serif 换成了无衬线主题字体；没有该文件时回落 `FontFamily.Serif`），字号仍只用 `titleMedium` / `bodyMedium` 两档；页边距、行高、丝带、题签、启动按钮等主要尺寸用 `ShelfBook.kt` 末尾的具名常量，新增同类尺寸照此加常量。
-- **动效与两档**：书的全部运动（起飞 / 落回、封面翻开、翻页 / 换页 / 扉页、拖动翻回、墨迹浮现、荧光笔按压）只在 `ShelfBookMotion.kt`；书页与调用方不得另写动画。「跳到二级页面、等它回来」的等待与操作抽屉共用 `ui/common/motion/HostNavigation.kt`（`awaitHostLeft` / `awaitHostBack`），不各写一份。翻回途中的那一页不接触摸、收起键盘，宿主暂停时已接受的关闭立即交付（与 `AppAlertDialog` 退场一致）。系统关闭动画时书不飞、不翻：直接摊开出现、直接消失，翻页直接换页。宿主停在后台时组合的帧时钟是暂停的，回到前台后的头一帧还带着暂停前的时间，这时起步的弹簧会一帧跳完——书里任何「从二级页面回来后再播」的动画都要等宿主 `RESUMED` 后再走两帧才起步（见 `stayDuringNavigation`）。
-- **验收**：改动选项或书时，在真机上逐个点开每个选项的下一级界面，确认都在书页上（含返回键、点书外、往右拖、按钮先翻回再执行）、二级页面回来时看得到翻回目录；四种外观（默认浅色 / 深色、复古玻璃、白雾玻璃）与系统关闭动画各看一遍；录屏逐帧检查起飞与落回的那一刻与书架上那一盒是否重合。
+- **The operation is only defined in one place**: entries, display conditions, pop-up windows, jumps and startup processes are all written in `GameScreen.kt` to `GameActions` (`GameActionItem` + `GameActionsUi`), and drawers and books are only responsible for placement. **Add/modify options only change `GameActions`** (add a stable `key` `GameActionItem`; "Go to the next level page" entry `showArrow = true`), the book and drawer will automatically take effect at the same time; it is not allowed to add separate entries, copy click logic or write other display conditions in `ShelfBook.kt` or drawer. Host differences are only expressed via `GameActionsHost` (`interact` / `leaving` / `openDetails` / `onGameLaunched` / `close`).
+- The next-level interface opened by the **option must be connected to the book** (no other window may appear while the book is open):
+- Always use `AppAlertDialog` for pop-up windows: Shujing `LocalAppDialogHost` takes over, and the pop-up window will automatically become the next page of the book (turn over the table of contents to reveal it; The return key, clicking on the blank space outside the book, and dragging to the right all turn it back before delivering `onDismissRequest`; The button photo `LocalDialogExit` agrees to "turn back first and then execute"). The `Dialog` / `Popup` window or `ModalBottomSheet` cannot be opened directly in the option process.
+  - You must draw your own window interface (currently `CoverSearchDialog`) and check it yourself `LocalAppDialogHost`: When there is a host, hand over the title/text/buttons to `AppDialogSpec`. The window version and the book page version share the same title, text, and button combination (do not copy two UIs); only the close button will exit with `LocalDialogExit` (used for searching, returning to the previous level, etc. `LocalDialogExit provides null` Peel off), use `dismissEnabled = false` if you cannot close it while waiting, use `BackHandler` to "return to the first level first from the second level" in the book page, and use `textScrollEnabled = false` when registering in the book window and the text needs to fill the remaining height. After accessing in this way, the title grid on the book page will automatically change to the Song font in the book, and the text and buttons will maintain the interface font.
+  - **Second-level interfaces that can be changed to book pages will be changed to book pages**: Currently, archive management (`SaveManagementDialog`) and Kirikiri's online patch (`KrkrOnlinePatchDialog`) have been changed to book pages - the content is the same as the secondary page (`SaveManagementContent` / `KrkrOnlinePatchContent`, `inBook` distinguishes the top bar, margin and entry background color), and the book uses `AppAlertDialog` Bearing (Chapter Name + Content + Footer "Close", the confirmation pop-up window continues to scroll back), the entry is at `LocalAppDialogHost != null` when `showArrow = false`. Add new pages of the same type and access them like this. Do not make another set for the book.
+  - Secondary pages that have not been changed to book pages (currently only engine settings) enter the secondary page (Activity) through `GameActionsHost.openDetails`, and are synchronously called in `onClick` of the entry: the book **does not turn pages**, directly go to the global interface switching animation (side push), the book remains in the same place, and the directory is still open when you come back; only these entries have `showArrow = true` (end of directory line › arrows; rows that manage columns and chapters that have been converted to pages do not have arrows). Don’t directly `startActivity` bypass the host in the entry, and don’t call `openDetails` asynchronously first.
+  - When deleting a page and opening a new page at the same time (such as selecting the cover source → searching for the cover), the book will automatically process it as "page forward", and the caller can change the status as usual.
+- The prompts are always `AppNotice` (there is `NoticeHost` in the book window, and the prompts are drawn on the book).
+- **Items may be added or deleted at any time**: Asynchronous status (external engine exit pending confirmation, running module capability refresh, module settings loading...) will insert or remove entries when the book is opened. The book's table of contents is expanded/collapsed in situ according to `key`, and the chapter number is fuzzy replaced with the current value. The line height is divided equally into six chapters per page (30-42dp). When it exceeds, it scrolls and fades out on the intercepted side; new entries do not need to be processed separately, but `key` must be stable and unique, and do not use subscripts or values ​​that change with the status.
+- **Material follows appearance theme**: The highlighter pressed in the catalog line/management line is warm ink on the paper (`theme/Color.kt` to `ShelfBookMarker`: amber brown for light paper, milky yellow for dark paper), no theme color is needed; the book pages are uniformly drawn by `ShelfBookPaper` (default light white card/dark card, retro glass dark glass + hairline strokes and no trace on one side of the gutter, white fog glass page base map + White gauze), paper grain, binding bends and bulges, thin edges of folded pages, and page chamfers are all included; the page content must not have its own background or card base. The backing paper (inside of the cover) takes the main color of the cover and darkens/lightens it according to the current appearance, and the cover board takes the main color of the cover and darkens it; the neutral color and transparency used in the book are within `theme/Color.kt` (`ShelfBookPageEdge` / `ShelfBookShade` / `ShelfBookMarker` / `ShelfBookGlowAlpha`), and are not scattered on the page. The text and icon of the "Start Game" button with a solid background color are fixed in white. The book is not registered `LocalSheetBackdrop` (the pages behind it do not sink or fade), which is a deliberate exemption: the book takes off from the box on the bookshelf and falls back to its original position, and the anchor point of the page taking off and falling back is misaligned; the mask and the soft light of the cover color behind it are painted by the book's own window - masking the entire self-painting (`syncDialogWindow(drawnOnly = true)`, no system window dim): system dim It is a "dark layer" on the system layer. It is still there when the window exits. The system will press "covered by a translucent layer from other sources" to discard all touches that fall on the bookshelf below. When closing, you cannot click or move the bookshelf. **The page does not have depth of field (sinking/folding/fading) while the book is open**: `ShelfOpenBook` Adjust `SuppressPageDepth()`, and turn off `depthFoldStack` of this page (including pop-up windows, drawers, and secondary pages in the book) at the **host layer**. Any controls added in the book in the future will be automatically inherited and do not need to be processed separately; the pages behind are covered by the entire book, and these effects only cost the cost of one full-page off-screen rendering. Close the window of the book in the middle without touching it (`passTouchesThrough`): click on the book to open it from the current state (`ShelfBookStage.reopenClosing`), move the bookshelf / click on other books to make the closed book fade out on the spot (`interruptClosing`), without waiting for the animation to finish.
+- **Typesetting**: The pages are 2:3 (`BOOK_PAGE_ASPECT`, which is taller than the 3:4 cover on the bookshelf; when taking off, it was stretched from the proportion of that box, and the cover image was compensated according to the aspect ratio at that time without distortion). The right page of a vertical screen on a mobile phone should occupy as much of the screen width as possible, and only a narrow strip (`BOOK_LEFT_PEEK`) of the book spine should be exposed on the left page. When two pages fit (tablet/horizontal screen), the entire book should be spread out in the center, and the title label should be posted on the left page; for a very short window (horizontal or split-screen mobile phone), the page should be widened to the shortest square, and try to make one page at least `BOOK_COMFORT_PAGE_WIDTH` wide (except when the window itself is narrower or shorter), and the text area should be shorter than `BOOK_PAGE_COMPACT_HEIGHT` The entire page is scrolled together (not just the directory). From top to bottom on the right page: title page title column (book number · engine, book title, original name) → double line → three grid data → table of contents → "Start the game". The words printed in the book (table of contents, chapter names, title column, title label, data, start button) use Song Dynasty `BookSerif` / `BookSerifBold` (directly load the system's Noto Serif CJK, some systems replace the general serif with a sans serif theme font; if there is no such file, it falls back to `FontFamily.Serif`), and the font size is still only `titleMedium` / `bodyMedium` Two levels; main sizes such as margins, line height, ribbons, title tags, start buttons, etc. use the named constants at the end of `ShelfBook.kt`. Add the same constants for new similar sizes.
+- **Animation effects and two levels**: All movements of the book (take off/fall back, cover opening, page turning/page change/title page, drag to turn back, ink emerge, highlighter press) are only in `ShelfBookMotion.kt`; the book pages and the caller are not allowed to write other animations. The waiting and operation drawers of "jump to the second-level page and wait for it to come back" share `ui/common/motion/HostNavigation.kt` (`awaitHostLeft` / `awaitHostBack`) and do not write one copy each. The page on the way back is not touched, the keyboard is put away, and the closure accepted when the host pauses is delivered immediately (consistent with `AppAlertDialog` exit). When the system turns off the animation, the book will not fly or turn: it will appear and disappear directly, and the page will change directly when turning the page. When the host stops in the background, the combined frame clock is paused. The first frame after returning to the foreground still carries the time before the pause. At this time, the starting spring will jump to the end of one frame - any animation in the book that "replays after returning from the secondary page" will wait for the host `RESUMED` and then go two frames before starting (see `stayDuringNavigation`).
+- **Acceptance**: When changing options or books, click on the next-level interface of each option one by one on the real machine, and confirm that they are all on the book page (including the return key, clicking outside the book, dragging to the right, and turning the button back first before executing). You can see the directory when you come back to the second-level page; watch each of the four appearances (default light/dark, retro glass, white fog glass) and system shutdown animation; record the screen frame by frame to check whether the moment of takeoff and landing coincides with the box on the bookshelf.
 
-## 页面内容文字尺寸规范
+## Page content text size specifications
 
-页面内容（顶部栏除外）只允许使用**两种**文字尺寸，与引擎设置页保持一致：
+Page content (except the top bar) is only allowed to use **two** text sizes, consistent with the engine settings page:
 
-1. `MaterialTheme.typography.titleMedium`（大字号，15sp，在 `theme/Type.kt` 中全局覆盖，Material 默认 16sp）—— 卡片头、对话框标题、列表项主标题（可加粗）。
-2. `MaterialTheme.typography.bodyMedium` —— 正文、行值、辅助描述、按钮文字、空态/错误提示。
+1. `MaterialTheme.typography.titleMedium` (large font size, 15sp, globally covered in `theme/Type.kt`, Material defaults to 16sp) - card header, dialog box title, list item main title (can be bold).
+2. `MaterialTheme.typography.bodyMedium`--Text, line value, auxiliary description, button text, empty state/error prompt.
 
-- **禁止**使用 `bodySmall` / `bodyLarge` / `labelMedium` / `labelLarge` / `headlineMedium` / `headlineSmall` 等其它排版尺寸。
+- **It is prohibited** to use other layout sizes such as `bodySmall` / `bodyLarge` / `labelMedium` / `labelLarge` / `headlineMedium` / `headlineSmall`.
 
-- 存量组件例外：`AppNavItem` 内部摘要及其行尾 `trailingText` 当前使用 `bodySmall`，仅限该共享组件既有实现；页面不得据此新增第三档字号。
+- Exception for existing components: `AppNavItem` Internal summary and its line ending `trailingText` Currently using `bodySmall`, only if the shared component has been implemented; the page shall not add a third font size based on this.
 
-- Miuix preference 组件标题默认用 `headline1`(17sp)，已在 `MiuixSettingsTheme` 中全局覆盖为 15sp（`defaultTextStyles(headline1 = TextStyle(fontSize = 15.sp))`），使其严格落入两档并匹配 `titleMedium`；不要自行在单行上改字号。
+- The Miuix preference component title defaults to `headline1`(17sp), which has been globally overwritten to 15sp (`defaultTextStyles(headline1 = TextStyle(fontSize = 15.sp))`) in `MiuixSettingsTheme`, making it strictly fall into two levels and match `titleMedium`; do not change the font size on a single line by yourself.
 
-- 顶部栏标题不受此限制，仍用 `MaterialTheme.typography.titleLarge` Bold。
+- The top column title is not subject to this restriction and still uses `MaterialTheme.typography.titleLarge` Bold.
 
-- **明文豁免**：首页快捷启动卡（`ui/home/HomeScreen.kt` 的 QuickLaunchCard）以封面模糊图 + 黑色压暗遮罩为背景、白色文字展示，卡片内游戏名使用 `MaterialTheme.typography.titleLarge` Bold、引擎名使用 `MaterialTheme.typography.headlineSmall` Bold，均不受两档制限制；该卡片其余文字仍遵循两档制。
+- **Explicit text exemption**: The homepage quick launch card (QuickLaunchCard of `ui/home/HomeScreen.kt`) uses a blurred cover image + a black mask as the background and white text. The game name in the card uses `MaterialTheme.typography.titleLarge` Bold and the engine name uses `MaterialTheme.typography.headlineSmall` Bold. They are not subject to the two-level system; the rest of the text on the card still follows the two-level system.
 
-- **明文豁免**：游戏页卡片左上角的引擎类型角标（`ui/game/GameScreen.kt` 的 `GameCoverEngineBadge`，`GameCard` 与 `UniformGameCard` 共用，仅覆盖在封面上）使用 `MaterialTheme.typography.labelSmall`（11sp）——角标属封面上的小型标注，按两档制会过大；仅此一处豁免，其余正文仍遵循两档制。角标底色/文字色为**固定样式**（`theme/Color.kt` 的 `CoverBadgeBackground` / `CoverBadgeText`：半透明黑底 + 白字），**不随主题色与外观模式变化**。
+- **Explicit exemption**: The engine type corner mark in the upper left corner of the game page card (`ui/game/GameScreen.kt`'s `GameCoverEngineBadge`, `GameCard` and `UniformGameCard` are shared, only covered on the cover) uses `MaterialTheme.typography.labelSmall` (11sp) - the corner mark is a small mark on the cover, and will be too large according to the two-step system; this is the only exception, and the rest of the text still follows the two-step system. The background color/text color of the corner mark is a **fixed style** (`theme/Color.kt` of `CoverBadgeBackground` / `CoverBadgeText`: translucent black background + white text), which **does not change with the theme color and appearance mode**.
 
-- **明文豁免**：游戏页瀑布流卡片（`ui/game/GameScreen.kt` 的 `GameCard`）标题在 `bodyMedium` 基础上缩小 2sp（12sp），以兼顾高列数下的窄卡片；仅此一处豁免，其余正文仍遵循两档制。
+- **Clear Text Exemption**: The title of the waterfall card (`ui/game/GameScreen.kt` to `GameCard`) on the game page is reduced by 2sp (12sp) based on `bodyMedium` to take into account the narrow cards with high column numbers; this is the only exemption, and the rest of the text still follows the two-level system.
 
-- **明文豁免**：游戏页「书架」的 `ShelfSpine` 宋体书名用 `labelSmall`（11sp，行高 13sp）；`ShelfCoverPlaceholder` 以 150dp 宽封面上的 `bodyMedium` 为基准等比取字号，飞行与落位交接时维持相对尺寸和不透明度。翻开的书保留书脊、页眉、索引编号、空态标注、`ShelfBookFramedCover` 的引擎题签、`ShelfBookSpreadVerso` 的原名脚注与 `ShelfBookCoverCard` 的无图封面字样。藏书阁保留 `ShelfCatalogRangePlaque` 的层区间铭牌及 `ShelfCatalogCoverFace` 封面序号角标的小字号。这些都是附属于纸面或封面的小型标注；对话框、存档数据、「我的书架」卡、进度轨道气泡等正文仍遵循两档制。保留 `ShelfBookTabItem` 的双墨色切角标签与 `ShelfBookPrimaryFooterButton` 的倒角造型。
+- **Explicit exemption**: The `ShelfSpine` book title in Song font on the game page "Bookshelf" uses `labelSmall` (11sp, line height 13sp); `ShelfCoverPlaceholder` is based on the `bodyMedium` on the 150dp wide cover. The relative size and opacity are maintained during the transition between flying and landing. The opened book retains the spine, page header, index number, blank annotation, engine title tag of `ShelfBookFramedCover`, original name footnote of `ShelfBookSpreadVerso`, and unpictured cover inscription of `ShelfBookCoverCard`. The Library Pavilion retains the floor section nameplate of `ShelfCatalogRangePlaque` and the small font size of the corner mark of the cover serial number of `ShelfCatalogCoverFace`. These are small annotations attached to the paper or cover; text such as dialog boxes, archived data, "My Bookshelf" cards, progress track bubbles, etc. still follow the two-file system. Keep the double-ink chamfered label of `ShelfBookTabItem` and the chamfered shape of `ShelfBookPrimaryFooterButton`.
 
 ***
 
-## 搜索/输入框统一规范
+## Unified specifications for search/input boxes
 
-全 App 的搜索过滤框与弹窗内单行文本输入框，必须统一使用公共组件
+The search filter box and single-line text input box in the pop-up window of the entire App must use common components.
 `com.tyranor.next.ui.common.AppSearchField`（`app/src/main/java/com/tyranor/next/ui/common/AppSearchField.kt`）。
-**禁止**在页面内直接拼装 Miuix `SearchBar`/`InputField`，也**禁止**使用 Material 的
-`TextField`/`OutlinedTextField` 充当搜索框或弹窗输入框。
+It is **not allowed** to assemble Miuix `SearchBar`/`InputField` directly in the page, and it is also **not allowed** to use Material
+`TextField`/`OutlinedTextField` Acts as a search box or pop-up input box.
 
-### 1. 组件形态（Miuix 风格，非展开内嵌式）
+### 1. Component form (Miuix style, non-expanded embedded)
 
-- 组件内部固定为 `MiuixSettingsTheme + SearchBar` 模板，`expanded` 恒为
-  `false`（内嵌式），不使用 Miuix 的展开式全屏搜索页形态。默认参数组合走 `InputField`；
-  API 26/27 兼容、非恒等文本变换或显式键盘/IME/autofill 语义走组件内部
-  `EmbeddedSearchInputField`，页面不得自行复制该分支。
+- The internal component is fixed to `MiuixSettingsTheme + SearchBar` template, and `expanded` is always
+  `false` (embedded), does not use Miuix’s expanded full-screen search page form. The default parameter combination is `InputField`;
+  API 26/27 compliant, non-identical text transformation or explicit keyboard/IME/autofill semantics go inside the component
+  `EmbeddedSearchInputField`, pages may not copy this branch themselves.
 
-- 前导图标固定 **26dp**，内边距固定 `SearchBarDefaults.LeadingIconStartPadding /
-  LeadingIconEndPadding`，`tint` 统一取 `MiuixTheme.colorScheme.primary`——以上均由组件
-  内部处理，调用方不要传色值/尺寸，保证全局样式单点可改。
+- Leading icon fixed **26dp**, padding fixed `SearchBarDefaults.LeadingIconStartPadding /
+  LeadingIconEndPadding`，`tint` 统一取 `MiuixTheme.colorScheme.primary`--The above are all composed of components
+  For internal processing, the caller does not need to pass the color value/size to ensure that the global style can be changed at a single point.
 
-### 2. 参数约定
+### 2. Parameter Agreement
 
-- `query` / `onQueryChange`：必传，输入状态由调用方持有。
+- `query` / `onQueryChange`: Required, the input status is held by the caller.
 
-- `onSearch`：键盘 IME 动作回调。本地即时过滤场景可不传（默认空实现）；
-  需显式触发时传入（如网络请求、回车即保存）。
+- `onSearch`: Keyboard IME action callback. Local real-time filtering scenarios do not need to be passed (default empty implementation);
+Pass it in when it needs to be triggered explicitly (such as network request, press enter and save).
 
-- `imeAction`：键盘 IME 动作，默认 `ImeAction.Search`；普通搜索依赖默认值，用户名、URL、
-  密码及弹窗内其它非搜索身份输入显式传 `ImeAction.Done`。
+- `imeAction`: keyboard IME action, default `ImeAction.Search`; ordinary search relies on the default value, username, URL,
+  Passwords and other non-search identity inputs in the pop-up window are passed explicitly `ImeAction.Done`.
 
-- `autofillContentType`：Compose autofill 内容类型，默认 `null`。用户名与现有密码按身份分别传
-  `ContentType.Username` / `ContentType.Password`；URL 等无对应语义的字段保持 `null`。
-  文本变换、键盘类型和 autofill 类型彼此独立，不得根据 `visualTransformation` 自动推断。
+- `autofillContentType`: Compose autofill content type, default `null`. User name and existing password are passed separately according to identity.
+  `ContentType.Username` / `ContentType.Password`; fields such as URLs that have no corresponding semantics remain `null`.
+  Text transformations, keyboard types, and autofill types are independent of each other and may not be automatically inferred based on `visualTransformation`.
 
-- `keyboardType`：键盘类型，默认 `KeyboardType.Text`；URL 字段传 `KeyboardType.Uri`，密码字段传
-  `KeyboardType.Password`，用户名使用默认文本键盘。
+- `keyboardType`: Keyboard type, default `KeyboardType.Text`; URL field is passed `KeyboardType.Uri`, password field is passed
+  `KeyboardType.Password`, username uses default text keyboard.
 
-- `visualTransformation`：只控制文字显示变换，默认 `VisualTransformation.None`；密码掩码不代表
-  autofill 身份。密码字段必须另传 `keyboardType = KeyboardType.Password` 与
-  `autofillContentType = ContentType.Password`，内部按密码键盘/身份补充 `password()` 无障碍语义。
-  当前 API 没有 `secureInput` 参数；不得引用不存在的参数。
+- `visualTransformation`: Only controls the text display transformation, the default is `VisualTransformation.None`; the password mask does not represent
+  autofill identity. The password field must be passed separately `keyboardType = KeyboardType.Password` and
+  `autofillContentType = ContentType.Password`, Internal press password pad/identity supplement `password()` Accessibility semantics.
+  The current API has no `secureInput` parameters; parameters that do not exist must not be referenced.
 
-- `leadingIcon`：drawable 资源（`R.drawable.ic_*`）。搜索语义用默认 `ic_game_search`；
-  其他语义必须传对应图标（如名称修改用 `ic_sheet_rename`），禁止搜索图标滥用。
+- `leadingIcon`: drawable resource (`R.drawable.ic_*`). Use the default `ic_game_search` for search semantics;
+  Other semantics must be passed to the corresponding icon (such as name modification using `ic_sheet_rename`), and the abuse of search icons is prohibited.
 
-- `iconContentDescription`：保留此参数名以兼容既有调用；实际同时作为输入框的无障碍 label，
-  文案跟随字段语义，并不只描述前导图标。
+- `iconContentDescription`: This parameter name is retained to be compatible with existing calls; it is actually also used as the accessibility label of the input box.
+  The copy follows the field semantics and does not just describe the leading icon.
 
-- `modifier`：仅用于布局微调（如外边距），宽度由组件内部 `fillMaxWidth` 保证。
+- `modifier`: only used for layout fine-tuning (such as margins), the width is guaranteed by the internal `fillMaxWidth` of the component.
 
-### 3. 现有调用点（新增场景照此对齐）
+### 3. Existing call points (new scenes will be aligned accordingly)
 
-| 场景          | 位置                                 | 图标                | onSearch        |
+| scene | location | icon | onSearch |
 | ----------- | ---------------------------------- | ----------------- | --------------- |
-| 游戏库过滤       | `GameScreen.kt`（顶栏下方）              | `ic_game_search`  | 即时过滤，不传         |
-| 封面搜索（五源统一） | `GameScreen.kt`（`CoverSearchDialog`） | `ic_game_search`  | `search()` 网络请求 |
-| 安卓游戏选择过滤 | `AndroidGameAddDialog.kt`（已安装应用列表） | `ic_game_search` | 即时过滤，不传 |
-| krkr 在线补丁过滤 | `KrkrOnlinePatchActivity.kt`（列表首项） | `ic_game_search`  | 即时过滤，不传         |
-| 名称修改        | `GameQuickActionsDialog.kt`（RenameGameDialog） | `ic_sheet_rename` | Done，内容有效即保存 |
-| WebDAV 地址/用户名/密码 | `WebDavSettingsActivity.kt` | 对应字段语义图标 | Done，显式 Uri/Text/Password 与身份 autofill |
-| 云端游戏标识 | `SaveVersionsPanel.kt`（身份编辑） | `ic_sheet_rename` | Done，内容有效即保存 |
-| 条目绑定搜索 | `PlayStatusDialog.kt`（SubjectBindDialog） | `ic_game_search` | `search()` 网络请求 |
-| VNDB token 粘贴 | `CredentialTokenDialog.kt` / `CoverScraperSettingsActivity.kt`（`VndbTokenDialog`） | `ic_cover_source` | Done；Password 掩码 + Password 键盘与 autofill 身份 |
-| Bangumi 个人令牌粘贴 | `CredentialTokenDialog.kt` / `CoverScraperSettingsActivity.kt`（`BangumiTokenDialog`） | `ic_cover_source` | Done；Password 掩码 + Password 键盘与 autofill 身份 |
-| 图形倍率 | `GraphicsNodeParameters.kt` | `ic_graphics_parameters` | Done，Decimal 键盘 |
-| 输入目录 | `SettingsScreen.kt`（路径弹窗） | `ic_sheet_folder` | Done，内容有效即保存 |
-| 目录/方案名称/端口/自定义 URL | `SettingsScreen.kt`（通用文本弹窗）、`PerGameSettingsScreen.kt`（`OverrideText`）、`InputSettingsScreen.kt`、`AppSettingsActivity.kt` | 当前为 `ic_sheet_rename` | Done；URL 为 Uri，端口为 Number |
+| Game library filtering | `GameScreen.kt` (below the top bar) | `ic_game_search` | Instant filtering, no transmission |
+| Cover Search (Five Sources Unified) | `GameScreen.kt` (`CoverSearchDialog`) | `ic_game_search` | `search()` Network Request |
+| Android game selection filtering | `AndroidGameAddDialog.kt` (Installed application list) | `ic_game_search` | Instant filtering, no transmission |
+| krkr online patch filtering | `KrkrOnlinePatchActivity.kt` (first item in the list) | `ic_game_search` | Instant filtering, no transmission |
+| Name modification | `GameQuickActionsDialog.kt`（RenameGameDialog） | `ic_sheet_rename` | Done, save if the content is valid |
+| WebDAV address/username/password | `WebDavSettingsActivity.kt` | Corresponding field semantic icon | Done, explicit Uri/Text/Password and identity autofill |
+| Cloud game logo | `SaveVersionsPanel.kt` (identity editing) | `ic_sheet_rename` | Done, save if the content is valid |
+| Item binding search | `PlayStatusDialog.kt` (SubjectBindDialog) | `ic_game_search` | `search()` Network request |
+| VNDB token paste | `CredentialTokenDialog.kt` / `CoverScraperSettingsActivity.kt` (`VndbTokenDialog`) | `ic_cover_source` | Done; Password mask + Password keyboard with autofill identity |
+| Bangumi Personal Token Paste | `CredentialTokenDialog.kt` / `CoverScraperSettingsActivity.kt` (`BangumiTokenDialog`) | `ic_cover_source` | Done; Password Mask + Password Keyboard with autofill Identity |
+| Graphic magnification | `GraphicsNodeParameters.kt` | `ic_graphics_parameters` | Done, Decimal keyboard |
+| Input directory | `SettingsScreen.kt` (path pop-up window) | `ic_sheet_folder` | Done, save if the content is valid |
+| Directory/Program Name/Port/Customized URL | `SettingsScreen.kt` (general text pop-up window), `PerGameSettingsScreen.kt` (`OverrideText`), `InputSettingsScreen.kt`, `AppSettingsActivity.kt` | Currently `ic_sheet_rename` | Done; URL is Uri, port is Number |
 
 ***
 
-## 标签栏统一规范
+## Unify the label bar
 
-全 App 的「标签栏 / 分类栏」（横向排布、单选切换、选中项带背景指示器的场景）**必须**统一使用公共组件
+The "tab bar/category bar" of the entire app (horizontal arrangement, radio selection switching, and selected items with background indicators) **must** use common components uniformly
 `com.tyranor.next.ui.common.SlidingTabRow`（`app/src/main/java/com/tyranor/next/ui/common/SlidingTabRow.kt`）。
-**禁止**在页面内手写指示器偏移、等分宽度、选中背景与文字取色（引擎页原自绘 `GlassTabRow` 已并入本组件）。
+**Prohibited** Handwriting indicator offset, equal width, selected background and text color selection within the page (the original self-drawing of the engine page `GlassTabRow` has been incorporated into this component).
 
-### 1. 组件形态与参数
+### 1. Component form and parameters
 
-- 选中项为**独立背景指示器**（不是逐项背景），切换时以弹簧「蠕动」滑到目标标签（前沿先到、后沿跟上，到位轻微回弹）；滚动态标签宽度不齐时宽度同步过渡。指示器圆角统一 `AppComponentShape`，玻璃系由组件内部调用 `glassBorder` 补 0.5dp 发丝描边。
-- 指示器底色与文字颜色由组件内部按外观风格分派，**调用方不得传色值**：
-  默认风格指示器 `NavWhite`、选中文字 `TextColor`（不跟随主题色，加粗作选中标识）、未选中 `onSurfaceVariant`；
-  复古玻璃 `GlassSurfaceHigh` + `GlassText`/`GlassTextSecondary`；
-  白雾玻璃指示器 `NavWhite`（白纱）、选中 `TextColor`（深色）、未选中 `PageSecondaryTextColor`（深底浅字）；例外：藏书阁控制栏 `ShelfCatalogControlDeck` 底板为白纱亮面 `ShelfCatalogHeaderSurface`，通过内部独立作用域 `LocalSlidingTabLightPanel` 切换为亮面指示器 `MilkSurfaceStrong` 与 `SecondaryTextColor` 未选字色，不影响 `LocalAppSheetContent` 与其它页面的既有配色。
-- 标签高度统一 42dp，文字统一 `MaterialTheme.typography.titleMedium`，选中加粗；无障碍统一 `selectable(selected, role = Tab)`。
-- 参数：`tabs`（标签文案）、`selectedIndex`（越界自动收敛）、`onTabSelected`、`modifier`（仅外边距）、`scrollable`（形态开关，默认 false）。
+- The selected item is an **independent background indicator** (not an item-by-item background). When switching, it slides to the target label with a spring "squirm" (the leading edge arrives first, the trailing edge follows, and rebounds slightly when it is in place); when the width of the scrolling dynamic label is uneven, the width transitions synchronously. The indicator rounded corners are unified to `AppComponentShape`, and the glass system is called `glassBorder` from within the component, adding a 0.5dp hairline stroke.
+- The indicator background color and text color are assigned internally by the component according to the appearance style. **The caller is not allowed to pass the color value**:
+  Default style indicator `NavWhite`, selected text `TextColor` (does not follow the theme color, bold as selection mark), unselected `onSurfaceVariant`;
+  Vintage glass `GlassSurfaceHigh` + `GlassText`/`GlassTextSecondary`;
+  White fog glass indicator `NavWhite` (white gauze), selected `TextColor` (dark), unselected `PageSecondaryTextColor` (light text on dark background); exception: Library control bar `ShelfCatalogControlDeck` has a white gauze glossy bottom panel `ShelfCatalogHeaderSurface`, which is switched to a glossy indicator `MilkSurfaceStrong` through an internal independent scope `LocalSlidingTabLightPanel` and `SecondaryTextColor` No text color is selected, which does not affect the existing colors of `LocalAppSheetContent` and other pages.
+- The label height is unified 42dp, the text is unified `MaterialTheme.typography.titleMedium`, and bold is selected; the accessibility is unified `selectable(selected, role = Tab)`.
+- Parameters: `tabs` (label copy), `selectedIndex` (automatic convergence when out of bounds), `onTabSelected`, `modifier` (margin only), `scrollable` (form switch, default false).
 
-### 2. 两种形态
+### 2. Two forms
 
-- `scrollable = false`（默认）：标签**等分宽度**，适合数量固定、宽度一致的分页。
-- `scrollable = true`：标签按**内容宽度横向滚动**，适合数量多 / 宽度不齐的分类；两端内置 12dp 留白，选中项在屏幕外（程序化回退、进程恢复）时自动滚动到可见（首次直接定位，之后带动画）。页面侧不得用 `LazyRow` 自行拼装等价物。
+- `scrollable = false` (default): Label **equally divided width**, suitable for pagination with a fixed number and consistent width.
+- `scrollable = true`: The label scrolls horizontally according to the **content width**, which is suitable for categories with large numbers/uneven widths; 12dp white space is built in at both ends, and the selected item is automatically scrolled to be visible when it is outside the screen (programmed rollback, process recovery) (direct positioning for the first time, and then animation). Do not use `LazyRow` to assemble equivalents by yourself on the page side.
 
-### 3. 现有调用点（新增场景照此对齐）
+### 3. Existing call points (new scenes will be aligned accordingly)
 
-| 场景 | 位置 | 形态 |
+| Scene | Location | Form |
 | --- | --- | --- |
-| 引擎页顶部分页（玻璃外观） | `EngineScreen.kt` | 等分 |
+| Pagination at the top of the engine page (glass appearance) | `EngineScreen.kt` | Equal parts |
 
-> 等分形态可传入 `TabPagerState`（`ui/common/TabPagerState.kt`）：选中块就是**底栏「液态玻璃 · 透镜」同一个运动控制器**（`ui/common/glass/LensMotionController`，赴按 / 跟手 / 吸附刚度统一 1000、阻尼比 1，取法与 `EnhancedLiquidGlassNavigation` 完全一致，不做速度拉伸），所以分类栏选中块的运动与底栏透镜完全一致：点选时带按压脉冲滑过去，静止时与原白色胶囊指示器一模一样。配合 `Modifier.tabDragSelect` 在分类栏 / 标题区唤出玻璃透镜：分类栏**按下即抓取**（与底栏透镜一致：DOWN 同帧起跳，滑块马上朝手指飞去，不等长按；分类栏传 `grabImmediately = true`，点按也走这条路径），标题区没有标签可按，仍是长按（约 0.26s）或开始横向拖动后抓取；抓取后先原地按压、同帧朝指尖移动（分类栏的透镜**不放大**：按压时选中块与里面的文字都保持原大小，放大只属于底栏透镜），按住时以绝对位置连续跟手，**松手才切换**（只切到所选的那一页，分页只动旧页和新页，中间的分页不会闪过）；长按未满的点按 / 滑动（含左缘右滑唤出侧栏）原样放行，长按接管期间经 `SidePanelGestureExclusions.suppressed` 暂时屏蔽侧栏手势。透镜玻璃层近乎不透明、直接盖住底下的原文字，只露出里面的那一份——不要把原文字淡出一部分，否则会和里面的文字叠出错位重影；里面的「选中样式」（粗体）只在透镜静下来时才平滑出现（`lensSettle`），飞速经过标签时文字保持常规，不要让文字随透镜经过快速闪动（像抽搐）；透镜里的粗体 / 常规两份文字在绘制阶段交叉淡入，滑动中不重组。改动透镜运动请改 `LensMotionController` 的统一参数，不要在分类栏里另起一套弹簧。分类栏透镜按压时不放大（`LensSpec` 的 `pressedScaleX/Y = 1`，运动参数与底栏一致）；边缘描边是中性的白 → 淡灰，不带主题色；阴影用系统 `shadowElevation`（自己画的多层阴影观感更差）；描边不要用 `Modifier.border`（胶囊形路径在左右正中会冒出斜接尖角），用圆角连接的 `drawOutline`。
-> 引擎页所有外观风格（含默认）现在都走本组件（静止外观与原 Miuix `TabRow` 一致：白色胶囊指示器、42dp 高、6dp 间距）：切换时指示器 Q 弹「蠕动」（前沿带过冲、后沿慢跟、被拉长越多纵向压得越扁），刚选中的标签文字弹一下；新增场景一律用本组件。标签文字的按压反馈只做以中心为轴的轻微缩放（`pressSquish(follow = 0.dp)`），**不要**让文字跟手偏移或被扯动：它会随手指落点滑到指示器的上下半边，看起来「太自由」。
+> The equally divided shape can be passed in `TabPagerState` (`ui/common/TabPagerState.kt`): the selected block is the same motion controller as the "Liquid Glass Lens" in the bottom column ** (`ui/common/glass/LensMotionController`, the press / follow hand / adsorption stiffness is unified to 1000, the damping ratio is 1, the selection method is the same as `EnhancedLiquidGlassNavigation` Completely consistent (without speed stretching), so the movement of the selected block in the classification column is completely consistent with that of the bottom column lens: when clicked, it slides over with a pressing pulse, and when it is still, it is exactly the same as the original white capsule indicator. Cooperate with `Modifier.tabDragSelect` to call up the glass lens in the category bar/title area: Category bar **Press and grab** (Same as the bottom bar lens: DOWN jumps in the same frame, the slider immediately flies towards the finger, without waiting for a long press; the category bar passes `grabImmediately = true`, and the click also takes this path), there is no label to press in the title area, it is still a long press (approx. 0.26s) or start dragging horizontally and then grab; after grabbing, press in place and move towards the fingertip in the same frame (the lens of the category bar **does not zoom in**: when pressed, the selected block and the text inside will remain the original size, and the magnification only belongs to the lens of the bottom bar), while pressing and holding, continue to follow the absolute position, **switch before releasing** (only the selected page will be cut, the paging will only move the old page and the new page, and the middle page will not flash); long press and click / Sliding (including swiping the left edge to the right to bring up the sidebar) is released as is, and the sidebar gesture is temporarily blocked by `SidePanelGestureExclusions.suppressed` while long pressing to take over. The glass layer of the lens is almost opaque and directly covers the original text underneath, leaving only the part inside exposed - do not fade part of the original text, otherwise it will overlap with the text inside and become a ghost; the "selected style" (bold) inside only appears smoothly when the lens is quiet (`lensSettle`); the text remains normal when passing by the label; do not let the text flash quickly (like twitching) as the lens passes; the bold / in the lens Normally, two texts cross-fade in during the drawing stage and are not reorganized during sliding. To change the lens movement, please change the unified parameters in `LensMotionController` and do not create a new set of springs in the category column. The classification column lens does not magnify when pressed (`LensSpec` of `pressedScaleX/Y = 1`, the motion parameters are the same as the bottom column); the edge stroke is neutral white → light gray, without theme color; use system `shadowElevation` for shadow (multi-layer shadows drawn by yourself have a worse look); do not use `Modifier.border` for stroke (capsule-shaped path will have mitered sharp corners in the middle of the left and right), use rounded corners to connect `drawOutline`.
+> All appearance styles (including default) of the engine page now use this component (the static appearance is consistent with the original Miuix `TabRow`: white capsule indicator, 42dp height, 6dp spacing): When switching, the indicator Q will "squirm" (the leading edge overshoots, the trailing edge follows slowly, and the more it is stretched, the more vertically it will be compressed), and the newly selected label text will flick; all new scenes will use this component. The press feedback of the label text only performs a slight scaling with the center as the axis (`pressSquish(follow = 0.dp)`). **Do not** let the text deviate from the hand or be pulled: it will slide to the upper and lower half of the indicator with the finger position, which looks "too free".
 
 ***
 
-## 功能跳转条目统一规范
+## Unified specifications for function jump entries
 
-所有「功能跳转列」——即点击后进入 / 跳转 / 打开下一级的条目（如封面来源列表、弹窗内的群聊/频道项、设置里的二级跳转项等），**必须**统一使用公共组件
+All "Function Jump Bars" - that is, click to enter/jump/open the next-level items (such as cover source list, group chat/channel items in the pop-up window, second-level jump items in the settings, etc.), **must** use common components uniformly
 `com.tyranor.next.ui.common.AppNavItem`（`app/src/main/java/com/tyranor/next/ui/common/AppNavItem.kt`）。
-**禁止**在页面/弹窗内手写 `Row`/`Column` 拼装此类条目，也禁止混用 Material 的 `ListItem`/`ColumnItem` 等。
+**It is prohibited** to assemble such entries by handwriting `Row`/`Column` on the page/pop-up window, and it is also prohibited to mix Material’s `ListItem`/`ColumnItem`, etc.
 
-### 1. 组件形态与参数
+### 1. Component form and parameters
 
-- 排版固定：圆角 `AppComponentShape`（统一取「应用圆角调整」值，见 `theme/AppShapes.kt`）+ 背景取 `theme/Color.kt` 常量 `NavWhite`（页面场景默认）+ 内边距（横向 16dp / 纵向 12dp）+ 左侧图标 24dp + 右侧指示箭头 `BoldChevronRight`（统一加粗）。均由组件内部处理。
+- Typesetting is fixed: rounded corners `AppComponentShape` (uniformly take the "Apply Rounded Corner Adjustment" value, see `theme/AppShapes.kt`) + background is `theme/Color.kt` constant `NavWhite` (page scene default) + padding (horizontal 16dp / vertical 12dp) + left icon 24dp + right indicator arrow `BoldChevronRight` (unified bold). All are handled internally by the component.
 
-- 背景色约定（与白底弹窗对偶，详细见 3.5）：**页面上的条目**默认 `NavWhite`（页面背景 `PageGrey` → 灰底白卡）；**弹窗内的条目**必须传 `containerColor = DialogItemSurface`（默认风格 = `PageGrey` 白底弹窗灰卡；玻璃风格 = 亮玻璃面），保证条目与弹窗背景反色、层次分明；玻璃风格下 `PageGrey` 透明、`NavWhite` 变为半透明玻璃面，`DialogItemSurface` 自动切换为亮玻璃面。
+- Background color convention (dual to white background pop-up window, see 3.5 for details): **Items on the page** default to `NavWhite` (page background `PageGrey` → gray background and white card); **Items in the pop-up window** must pass `containerColor = DialogItemSurface` (default style = `PageGrey` white background pop-up window and gray card; glass style = Bright glass surface), ensuring that the entry and the pop-up window background are in reverse color and have clear layers; in the glass style, `PageGrey` is transparent, `NavWhite` becomes a translucent glass surface, and `DialogItemSurface` automatically switches to a bright glass surface.
 
-- `drawSurface`：是否绘制条目自身的圆角背景与描边，默认 `true`。条目已位于
-  `MiuixCard` 等卡片表面时传 `drawSurface = false`，使用卡内平面样式，避免卡片套卡片；
-  点击、内边距、图标与文字排版保持不变。
+- `drawSurface`: Whether to draw the rounded background and stroke of the item itself, the default is `true`. The entry is already in
+  `MiuixCard` When waiting for the surface of the card to pass `drawSurface = false`, use the flat style inside the card to avoid cards within cards;
+  Clicks, padding, icons, and text layout remain unchanged.
 
-- 标题用 `MaterialTheme.typography.bodyMedium`、颜色取 `TextColor`；摘要可选，用 `bodySmall` + 半透明辅助色。均不依赖 `colorScheme.surface*`（遵循「组件背景色统一规范」）。
+- Use `MaterialTheme.typography.bodyMedium` for the title and `TextColor` for the color; optional for the abstract, use `bodySmall` + translucent auxiliary color. None of them rely on `colorScheme.surface*` (following the "Unified Specification for Component Background Color").
 
-- `leadingIcon`：左侧图标 drawable；未提供时组件自动使用**默认占位图标** `DEFAULT_LEADING_ICON`，不允许调用方在不该出现空图标时留白。
+- `leadingIcon`: The left icon drawable; when not provided, the component automatically uses the **default placeholder icon** `DEFAULT_LEADING_ICON`, which does not allow the caller to leave blank when an empty icon should not appear.
 
-- `showLeadingIcon`：是否展示左侧图标，默认 `true`。**纯动作条目**（如存档导出/导入/删除等无图标的动作项）可传 `false` 隐藏图标位，此时标题顶格排列；不得为隐藏图标而乱传占位图。
+- `showLeadingIcon`: Whether to display the icon on the left, the default is `true`. **Pure action items** (such as archive export/import/delete action items without icons) can be uploaded `false` to hide the icon bit. At this time, the title is arranged in the top grid; no placeholder images are randomly uploaded to hide the icon.
 
-- `onClick`：点击回调；传 `null` 表示不可用（整条变灰且不可点击）。
+- `onClick`: Click callback; passing `null` means unavailable (the entire bar is grayed out and cannot be clicked).
 
-- 进入跳转的 icon 统一用共享的 `BoldChevronRight`（加粗），组件内置，调用方不传。
+- The icon for entering the jump is uniformly shared with `BoldChevronRight` (bold), which is built into the component and is not passed by the caller.
 
-- 设置类页面的 `ArrowPreference` 统一使用 `ui/common/ArrowPreference.kt`（Miuix 同名组件的加粗箭头版本），不要直接 import Miuix 的 `ArrowPreference`。
+- Use `ui/common/ArrowPreference.kt` (bold arrow version of the Miuix component of the same name) for `ArrowPreference` on the setting class page. Do not directly import Miuix `ArrowPreference`.
 
-- `showArrow`：是否显示右侧跳转箭头。**「进入下一级」的跳转条目必须 `true`（默认）**；「执行动作」的条目（如启动游戏、删除等不产生跳转的动作）传 `false` 隐藏箭头，避免误导为可跳转。
+- `showArrow`: Whether to display the right jump arrow. **The jump entry of "Enter the next level" must be `true` (default)**; the entry of "Execute action" (such as starting the game, deleting and other actions that do not produce a jump) must be `false` to hide the arrow to avoid being misled into being jumpable.
 
-- `verticalPadding`（高度豁免条款）：条目纵向内边距默认 **12dp**。**豁免**：底部抽屉面板（`ModalBottomSheet`）内展示的条目可使用更大纵向内边距（当前游戏操作抽屉取 17dp，条目总高 +10dp），仅限抽屉内条目；`AppAlertDialog` 弹窗内条目一律保持默认 12dp。
+- `verticalPadding` (Height Exemption Clause): Entry vertical padding defaults to **12dp**. **Exemption**: The items displayed in the bottom drawer panel (`ModalBottomSheet`) can use larger vertical padding (the current game operation drawer takes 17dp, the total height of the items +10dp), only for items in the drawer; items in the `AppAlertDialog` pop-up window will always keep the default 12dp.
 
-- `leadingIconTint` / `titleColor`：显式覆盖左侧图标与标题颜色（如游戏操作面板用主题色 `MaterialTheme.colorScheme.primary` 统一图标、危险条目用 `colorScheme.error` 上色）。传 `null`（默认）时使用面板默认行为（深色染白、浅色原图 / `TextColor`）。
+- `leadingIconTint` / `titleColor`: Explicitly override the icon and title colors on the left (for example, the game operation panel uses theme color `MaterialTheme.colorScheme.primary` to unify icons, and dangerous items use `colorScheme.error` to color). When passing `null` (default), the default behavior of the panel is used (dark dyed white, light original image / `TextColor`).
 
-- 深色模式适配：左侧图标（PNG drawable）与右侧箭头在深色模式下自动染色为 `Color.White`，浅色模式保持原色不变；不可点击状态（`onClick = null`）保留 `contentAlpha` 衰减。这一适配由组件内部完成，调用方无需处理。
+- Dark mode adaptation: The icon on the left (PNG drawable) and the arrow on the right are automatically dyed to `Color.White` in dark mode, and the original color remains unchanged in light mode; the non-clickable state (`onClick = null`) retains `contentAlpha` attenuation. This adaptation is done internally by the component and does not need to be handled by the caller.
 
-- 设置页入口卡片（`SettingsScreen.kt` 的 `SettingsItemIcon`）左侧图标统一染 `MiuixTheme.colorScheme.primary`，跟随主题色调。
+- The icons on the left side of the settings page entrance card (`SettingsScreen.kt` to `SettingsItemIcon`) are uniformly dyed `MiuixTheme.colorScheme.primary`, following the theme tone.
 
-- 颜色判断依赖全局 `AppThemeColors.isDark` 快照，切换外观模式自动重组刷新，与整体主题保持同步。
+- Color judgment relies on global `AppThemeColors.isDark` snapshots. Switching appearance modes automatically reorganizes and refreshes, keeping in sync with the overall theme.
 
-### 2. 侧边栏面板（AppSidePanel）内条目
+### 2. Entries in the sidebar panel (AppSidePanel)
 
-妙妙工具侧边栏（`ui/common/AppSidePanel.kt` 的 `content` 槽）内的条目必须使用 `AppNavItem`，统一采用**与弹窗条目一致的完整形态（带图标 + 右侧指示标）**：
+Entries in the Miaomiao Tool sidebar (`ui/common/AppSidePanel.kt`’s `content` slot) must use `AppNavItem`, and adopt the complete form (with icon + indicator on the right) that is consistent with the pop-up window entries**:
 
-- `containerColor = DialogItemSurface`（面板底色为 `NavWhite`，条目反色灰卡，与弹窗内条目为同一对偶关系）。
-- `leadingIcon` 必须传与功能语义对应的具体图标，不得使用组件默认占位图标，也不得隐藏图标位。
-- `leadingIconTint = MaterialTheme.colorScheme.primary`：左侧图标统一跟随主题色调。
-- `showArrow = true`（默认）：面板内条目统一保留右侧指示标，**「执行动作」条目（如启动 kr2 原生）同样不隐藏箭头**——本条优先于上文「执行动作传 `false`」条款。
-- 条目之间的纵向间距由 `AppSidePanel` 内部统一加（`SidePanelItemSpacing` = 8dp，与弹窗内条目列表一致），调用方不得自加外边距。
+- `containerColor = DialogItemSurface` (the background color of the panel is `NavWhite`, the entries are in reverse gray card, and they have the same dual relationship with the entries in the pop-up window).
+- `leadingIcon` The specific icon corresponding to the functional semantics must be passed. The default placeholder icon of the component must not be used, and the icon position must not be hidden.
+- `leadingIconTint = MaterialTheme.colorScheme.primary`: The icons on the left follow the theme tone uniformly.
+- `showArrow = true` (Default): The items in the panel all retain the indicator on the right. **The "Execute Action" item (such as starting kr2 native) also does not hide the arrow** - This article takes precedence over the "Execute Action Pass `false`" article above.
+- The vertical spacing between items is uniformly added internally by `AppSidePanel` (`SidePanelItemSpacing` = 8dp, consistent with the item list in the pop-up window), and the caller is not allowed to add margins by himself.
 
-### 3. 现有调用点（新增场景照此对齐）
+### 3. Existing call points (new scenes will be aligned accordingly)
 
-| 场景              | 位置                                       | leadingIcon                         |
+| scene | location | leadingIcon |
 | --------------- | ---------------------------------------- | ----------------------------------- |
-| 选择封面来源（五源统一）    | `GameScreen.kt`（CoverSourcePickerDialog） | `ic_cover_source`（云端）               |
-| 加入群聊（企鹅群聊/飞机频道） | `SettingsScreen.kt`（加入群聊弹窗）              | `ic_group_qq` / `ic_group_telegram` |
-| 妙妙工具面板（启动 kr2 原生） | `MainScreen.kt`（`AppSidePanel` 的 `content` 槽） | `ic_settings_engine` |
-| 妙妙工具面板（解封包工具） | `MainScreen.kt`（`AppSidePanel` 的 `content` 槽） | `ic_sheet_archive` |
-| 妙妙工具面板（WebDAV 存档同步） | `MainScreen.kt`（`AppSidePanel` 的 `content` 槽） | `ic_save_cloud` |
-| 妙妙工具面板（输入与手柄） | `MainScreen.kt`（`AppSidePanel` 的 `content` 槽） | `ic_input_gamepad` |
-| 妙妙工具面板（引擎模块管理） | `MainScreen.kt`（`AppSidePanel` 的 `content` 槽） | `ic_engine_manage` |
-| 游玩状态同步（来源/状态选项/解绑/绑定搜索候选/重试） | `PlayStatusDialog.kt`（`PlaySourceRow` / `PlayStatusPickDialog` / `SubjectBindDialog`） | `ic_play_status_source` / `ic_sheet_play_status` / `ic_sheet_delete` / `ic_cover_source` / `ic_game_scan` |
+| Select cover source (Five Sources Unified) | `GameScreen.kt`(CoverSourcePickerDialog) | `ic_cover_source`(Cloud) |
+| Join group chat (Penguin group chat/airplane channel) | `SettingsScreen.kt` (join group chat pop-up window) | `ic_group_qq` / `ic_group_telegram` |
+| Miaomiao Tool Panel (start kr2 native) | `MainScreen.kt` (`AppSidePanel`’s `content` slot) | `ic_settings_engine` |
+| Miaomiao Tool Panel (Unpacking Tool) | `MainScreen.kt` (`AppSidePanel`’s `content` slot) | `ic_sheet_archive` |
+| Miaomiao Tool Panel (WebDAV Archive Synchronization) | `MainScreen.kt` (`AppSidePanel`’s `content` slot) | `ic_save_cloud` |
+| Miaomiao Tool Panel (Input and Controller) | `MainScreen.kt` (`AppSidePanel`’s `content` slot) | `ic_input_gamepad` |
+| Miaomiao Tool Panel (Engine Module Management) | `MainScreen.kt` (`AppSidePanel`’s `content` slot) | `ic_engine_manage` |
+| Game status synchronization (Source/Status Options/Unbind/Bind Search Candidates/Retry) | `PlayStatusDialog.kt` (`PlaySourceRow` / `PlayStatusPickDialog` / `SubjectBindDialog`) | `ic_play_status_source` / `ic_sheet_play_status` / `ic_sheet_delete` / `ic_cover_source` / `ic_game_scan` |
 
 ***
 
-## 开关按钮统一规范
+## Uniform specifications for switch buttons
 
-所有需要**布尔二态开关**（开/关）的场景，必须统一使用 **Miuix 风格** 的开关组件，禁止混用 Material3 的 `Switch` 或其他库的开关，避免深浅色 / 主题色 / 触感样式不一致。
+All scenarios that require **Boolean binary switches** (on/off) must use **Miuix style** switch components uniformly. It is prohibited to mix Material3's `Switch` or switches from other libraries to avoid inconsistency in dark and light colors/theme colors/tactile styles.
 
-### 1. 组件选型（按场景二选一）
+### 1. Component selection (choose one according to the scenario)
 
-- **设置条目式开关**（标题行 + 右侧开关，如设置清单中的配置项）：统一使用
-  `com.tyranor.next.ui.common.SwitchPreference`（与 Miuix 同名同参，外观完全一致；右侧开关为 iOS 26 手感：
-  拖动跟手、果冻回弹、轨道颜色随拇指位置由灰到主题色连续过渡；**按住（含按住拖动）时拇指保持正圆、只放大 1.127，与 Miuix 原版一致，不能拉成椭圆 / 胶囊**，只有松手后的滑动 / 回弹里才按速度略微拉长（果冻感，按压程度越大拉长越少，平滑过渡））。
+- **Set item-style switches** (title row + switch on the right, such as configuration items in the settings list): used uniformly
+  `com.tyranor.next.ui.common.SwitchPreference` (The same name and reference as Miuix, the appearance is exactly the same; the switch on the right is iOS 26 feel:
+  Dragging follows the hand, jelly rebounds, and the track color continuously transitions from gray to theme color with the thumb position; **When pressing and holding (including pressing and dragging), the thumb remains perfectly round and only zooms in 1.127, consistent with the original Miuix version. It cannot be stretched into an ellipse/capsule**. Only the sliding/rebounding after letting go is slightly stretched according to the speed (jelly feeling, the greater the degree of pressing, the less stretching, smooth transition)).
 
-- **行内独立开关**（列表项右端内嵌、无标题行的纯开关）：统一使用
-  `com.tyranor.next.ui.common.Switch`（checked / onCheckedChange，规则同上）。
+- **Inline independent switch** (Pure switch embedded in the right end of the list item and untitled row): Used uniformly
+  `com.tyranor.next.ui.common.Switch` (checked / onCheckedChange, the same rules as above).
 
-- 带刻度的离散滑条（扫描深度、应用圆角调整等）统一使用 `com.tyranor.next.ui.common.Slider`（与 Miuix 同名同参、外观一致；
-  支持单点跳格、逐格轻震、拖出两端拉伸回弹；连续滑条沿用 Miuix 原组件）。
+- Discrete sliders with scales (scan depth, application fillet adjustment, etc.) are unified using `com.tyranor.next.ui.common.Slider` (with the same name and parameters as Miuix, and the same appearance;
+  Supports single-point tabbing, frame-by-frame light vibration, and dragging out both ends to stretch and rebound; the continuous slider uses the original Miuix component).
 
-### 2. 现有调用点（新增场景照此对齐）
+### 2. Existing call points (new scenes will be aligned accordingly)
 
-| 场景                                   | 位置                                                | 组件                 |
+| Scene | Location | Component |
 | ------------------------------------ | ------------------------------------------------- | ------------------ |
-| 设置清单开关（KRKR/ONS/Artemis/RPG Maker 等） | `SettingsScreen.kt`                               | `SwitchPreference` |
-| 应用设置开关（平板侧边栏等）                        | `AppSettingsActivity.kt`                          | `SwitchPreference` |
-| 应用设置「导航栏样式」四选一                      | `AppSettingsActivity.kt`                          | `OverlayDropdownPreference`（非布尔选择，见本节第 3 条例外） |
-| WebDAV 总开关与同步提示 | `WebDavSettingsActivity.kt` | `SwitchPreference` |
-| 封面来源启用开关（行内）                         | `CoverScraperSettingsActivity.kt`（CoverSourceRow） | `Switch`           |
+| Setting list switch (KRKR/ONS/Artemis/RPG Maker, etc.) | `SettingsScreen.kt` | `SwitchPreference` |
+| Application settings switch (tablet sidebar, etc.) | `AppSettingsActivity.kt` | `SwitchPreference` |
+| Choose one of four application settings "Navigation Bar Style" | `AppSettingsActivity.kt` | `OverlayDropdownPreference` (non-Boolean selection, see exception 3 in this section) |
+| WebDAV master switch and synchronization tips | `WebDavSettingsActivity.kt` | `SwitchPreference` |
+| Cover source enable switch (inline) | `CoverScraperSettingsActivity.kt`(CoverSourceRow) | `Switch` |
 
-### 3. 例外
+### 3. Exceptions
 
-- 三态「跟随全局 / 开 / 关」等**非布尔**选择（如 `PerGameSettingsScreen.kt` 的 `OverrideSwitch`）不属于开关按钮范畴，用 Miuix `OverlayDropdownPreference` 实现，不受本节约束。
+- Non-Boolean options such as three-state "Follow global / on / off" (such as `PerGameSettingsScreen.kt`'s `OverrideSwitch`) do not belong to the category of switch buttons and are implemented with Miuix `OverlayDropdownPreference` and are not subject to this section.
 
-- 引擎原生代码（engine 模块）内的开关不属于 Compose 层，不适用本节。
+- The switches in the engine's native code (engine module) do not belong to the Compose layer, and this section does not apply.
 
 ***
 
-## 弹窗点击反馈统一规范
+## Unified specifications for click feedback in pop-up windows
 
-`AppAlertDialog` 弹窗（含 `title` / `text` / `confirmButton` / `dismissButton` 内容）内的
-**所有按钮与组件不得使用涟漪、水波、高亮、透明度/颜色变化等点击反馈效果**。
-唯一允许的按压反馈是动效规范中的 Q 弹按压（`ui/common/motion/PressSquish.kt` 的 `pressSquish`，只改绘制图层的缩放/跟手偏移，
-松手回弹、静止时与原样一致）；`DialogTextButton`、`NoRippleButton`、`NoRippleTextButton`、`AppNavItem` 已内置。
+`AppAlertDialog` pop-up window (including `title` / `text` / `confirmButton` / `dismissButton` content)
+**All buttons and components must not use click feedback effects such as ripples, water waves, highlights, transparency/color changes, etc.**
+The only allowed press feedback is the Q-bounce press in the animation specification (`ui/common/motion/PressSquish.kt` to `pressSquish`, which only changes the scaling/hand offset of the drawing layer.
+It will rebound when you let go and remain the same when at rest); `DialogTextButton`, `NoRippleButton`, `NoRippleTextButton`, `AppNavItem` are already built-in.
 
-### 1. 组件选型
+### 1. Component selection
 
-- 弹窗文本按钮统一使用 `ui/common/DialogClickEffects.kt` 的 `DialogTextButton`（内部
-  `Modifier.clickable(indication = null)`）；**禁止**在弹窗内直接使用 Material3 `TextButton` /
-  `Button` / `IconButton`，也禁止使用自带按压动效的按钮组件。
-- 弹窗正文中的可点击组件（输入框、列表项、开关、单选等）必须禁用点击反馈：
-  - 区域级：外层包 `CompositionLocalProvider(LocalIndication provides NoIndication)`（`NoIndication` 由 `ui/common` 提供）；
-  - 单点级：对 `Modifier.clickable` 显式传 `indication = null`；
-  - 共享条目组件：`AppNavItem` 显式传 `indication = null`。
-- 遮罩层点击关闭已由 `AppAlertDialog` 内置 `indication = null`，无需调用方处理。
+- Pop-up text buttons use `ui/common/DialogClickEffects.kt` and `DialogTextButton` (internally
+  `Modifier.clickable(indication = null)`); **It is prohibited** to use Material3 directly in the pop-up window `TextButton` /
+  `Button` / `IconButton`, it is also prohibited to use button components with built-in press animation.
+- Clickable components (input boxes, list items, switches, radio selections, etc.) in the pop-up text must disable click feedback:
+  - Regional level: outer package `CompositionLocalProvider(LocalIndication provides NoIndication)` (`NoIndication` provided by `ui/common`);
+  - Single point level: Explicitly pass `indication = null` to `Modifier.clickable`;
+  - Shared entry component: `AppNavItem` Pass `indication = null` explicitly.
+- Mask layer click closing has been built in by `AppAlertDialog` `indication = null` and does not require caller processing.
 
-### 2. 现有调用点（新增场景照此对齐）
+### 2. Existing call points (new scenes will be aligned accordingly)
 
-| 场景 | 位置 | 处理方式 |
+| Scene | Location | Processing |
 | --- | --- | --- |
-| Winlator / Web 端口等文本值弹窗（全局） | `ui/settings/SettingsScreen.kt` | `DialogTextButton` + 输入区包 `NoIndication` |
-| 单游戏覆盖文本弹窗（Winlator 容器、Web 端口等） | `ui/settings/PerGameSettingsScreen.kt`（`OverrideText`） | `DialogTextButton` + 输入区包 `NoIndication` |
-| 添加 PC 游戏弹窗 | `ui/game/PcGameAddDialog.kt` | `DialogTextButton` + 行内 `indication = null` |
+| Winlator / Web port and other text value pop-ups (global) | `ui/settings/SettingsScreen.kt` | `DialogTextButton` + input area package `NoIndication` |
+| Single game overlay text pop-up window (Winlator container, Web port, etc.) | `ui/settings/PerGameSettingsScreen.kt` (`OverrideText`) | `DialogTextButton` + input area package `NoIndication` |
+| Add PC game pop-ups | `ui/game/PcGameAddDialog.kt` | `DialogTextButton` + Inline `indication = null` |
 
-### 3. 页内按钮（同一意图，非弹窗）
+### 3. In-page button (same intention, not pop-up window)
 
-`AppScreenScaffold` 的 `WithoutPressIndication` 只影响走 `LocalIndication` 的组件；Material3 的
-`Button` / `TextButton` 内部显式使用 `ripple()`，**不受其约束**。页内需要无按压反馈的按钮统一使用
+`AppScreenScaffold`’s `WithoutPressIndication` only affects components that go `LocalIndication`; Material3’s
+`Button` / `TextButton` explicitly uses `ripple()` internally and is not bound by it. Use the same buttons on the page that require no press feedback.
 `ui/common/NoPressFeedbackButtons.kt`：
 
-- 填充按钮：`NoRippleButton`（`tonal = true` 为浅底次级样式，可用于「前往授权」类动作）；
-- 文本按钮：`NoRippleTextButton`。
+- Fill button: `NoRippleButton` (`tonal = true` is a shallow secondary style, which can be used for "Go to Authorization" actions);
+- Text button: `NoRippleTextButton`.
 
-| 场景 | 位置 | 组件 |
+| Scene | Location | Component |
 | --- | --- | --- |
-| 解包 / 封包页（授权 / 选择目录 / 解包 / 封包 / 重新扫描 / 更换目录） | `ui/archive/ArchiveUnpackActivity.kt` | `NoRippleButton` / `NoRippleTextButton` |
+| Unpack / Packaging page (Authorization / Select directory / Unpack / Pack / Rescan / Change directory) | `ui/archive/ArchiveUnpackActivity.kt` | `NoRippleButton` / `NoRippleTextButton` |
 
-### 4. 存量对齐
+### 4. Stock alignment
 
-其余既有弹窗（`GameScreen`、`LaunchErrorDialog`、`CoverScraperSettingsActivity` 等仍有 Material
-`TextButton`）与页内 M3 `Button` 按「改动即对齐」迁移：任何页面/弹窗被修改时，须同步替换为无点击反馈实现。
+The remaining existing pop-ups (`GameScreen`, `LaunchErrorDialog`, `CoverScraperSettingsActivity`, etc.) still have Material
+`TextButton`) and in-page M3 `Button` Migrate according to "Change and Align": When any page/pop-up window is modified, it must be replaced simultaneously with a no-click feedback implementation.
 
 ***
 
-## 主题色调统一使用规范
+## Uniform usage specifications for theme colors
 
-应用主题色（primary）由用户通过 **应用设置 → 色调轮盘** 修改，必须全局统一生效。规范如下：
+The application theme color (primary) is modified by the user through **Application Settings → Hue Roulette** and must take effect globally. The specifications are as follows:
 
-### 1. 主题色的唯一定义与入口
+### 1. The unique definition and entrance of theme color
 
-- 全局主题色唯一状态：`com.tyranor.next.theme.AppThemeColors.primary`（`mutableStateOf`，变化即触发全 App 重组）。
+- The unique status of the global theme color: `com.tyranor.next.theme.AppThemeColors.primary` (`mutableStateOf`, the change triggers the reorganization of the entire app).
 
-- 持久化：`com.tyranor.next.core.settings.AppSettingsStore`（独立 prefs 文件 `app_settings`，key `theme_color`，默认 `#307DEF`）。
+- Persistence: `com.tyranor.next.core.settings.AppSettingsStore` (independent prefs file `app_settings`, key `theme_color`, default `#307DEF`).
 
-- 修改主题色的唯一入口：持久化后调用 `AppThemeColors.refresh(context)`；任何页面不得自行修改 `primary`。
+- The only entrance to modify the theme color: call `AppThemeColors.refresh(context)` after persistence; no page can be modified by itself `primary`.
 
-- `TyranorNextTheme`（Material 页面）与 `MiuixSettingsTheme`（Miuix 页面）的 `primaryColor` 参数**必须为** **`Color? = null`**，并在**函数体内**以 `val primary = primaryColor ?: AppThemeColors.primary` 读取全局主题色；两个主题函数都必须标注 `@NonSkippableComposable`（配合函数体内读取，保证轮盘切换时主题必然重组、全局同步变色，不依赖调用点对默认参数表达式的订阅）。内部均会先 `ensureLoaded` 从存储加载，禁止传入写死颜色。
+- The `primaryColor` parameter ** of `TyranorNextTheme` (Material page) and `MiuixSettingsTheme` (Miuix page) must be ** **`Color? = null`**, and the global theme color is read as `val primary = primaryColor ?: AppThemeColors.primary` in the **function body**; Both topic functions must be marked `@NonSkippableComposable` (cooperating with the reading in the function body to ensure that the topic will be reorganized and the global color will change synchronously when the roulette is switched, and does not rely on the call point's subscription to the default parameter expression). Internally, `ensureLoaded` will be loaded from storage first, and it is prohibited to pass in hard-coded colors.
 
-### 2. 页面如何获取主题色
+### 2. How to get the theme color for the page
 
-- **Material 页面**（首页/游戏/引擎等 Tab、在线补丁等 Activity）：统一使用 `MaterialTheme.colorScheme.primary`（选中态图标/文字、按钮、开关、输入框聚焦指示等）。
+- **Material page** (Homepage/game/engine, etc. Tab, online patch, etc. Activities): unified use of `MaterialTheme.colorScheme.primary` (selected icons/text, buttons, switches, input box focus indicators, etc.).
 
-- **Miuix 页面**（设置页/引擎设置/单游戏设置/应用设置/存档管理等）：统一使用 `MiuixTheme.colorScheme.primary`（Preference 图标、Slider、Switch、下拉选中等）。
+- **Miuix Page** (Settings Page/Engine Settings/Single Game Settings/Application Settings/Archive Management, etc.): Use `MiuixTheme.colorScheme.primary` uniformly (Preference icon, Slider, Switch, drop-down selection, etc.).
 
-- 图标 tint、高亮文字、选中态等一切"强调色"位置只能从上述 colorScheme 获取，**禁止**在页面里硬编码 `Color(0x...)`、`#307DEF`、`Blue40` 或任何品牌蓝。
+- All "accent color" positions such as icon tint, highlighted text, selected state, etc. can only be obtained from the above colorScheme. It is **not allowed** to hardcode `Color(0x...)`, `#307DEF`, `Blue40` or any brand blue in the page.
 
-### 3. 中性色与语义色（非主题强调色）
+### 3. Neutral colors and semantic colors (non-theme accent colors)
 
-以下中性色/语义色不是主题强调色；它们包含随外观与主题色计算的动态值，统一从 `theme/Color.kt` 引用，**禁止**在页面中直接写 `Color(0x...)`：
+The following neutral/semantic colors are not theme accent colors; they contain dynamic values calculated with appearance and theme colors, are uniformly referenced from `theme/Color.kt`, and are **not allowed** to be written directly in the page `Color(0x...)`:
 
-- `PageGrey` 页面背景色、`NavWhite` 卡片/导航栏组件色。`TextColor` 正文深灰、`UnselectedGrey` 导航栏未选中灰。
+- `PageGrey` Page background color, `NavWhite` Card/navigation bar component color. `TextColor` The main text is dark gray, and `UnselectedGrey` the navigation bar is gray when it is not selected.
 
-- 语义色：`colorScheme.error`（错误/删除）、引擎封面色（`EngineType.coverColor()`）、封面占位白字等。
+- Semantic color: `colorScheme.error` (error/deletion), engine cover color (`EngineType.coverColor()`), cover placeholder white text, etc.
 
-- **主题色实底组件**（背景为不透明 `primary` 的按钮/徽标等）内的文字与图标**固定使用白色**（`Color.White`），
-  **禁止**使用 `MaterialTheme.colorScheme.onPrimary` 等会随主题色变化的跟随色；浅底（primary 加透明度）
-  的次级样式才使用主题色文字。
+- The text and icons in **theme color solid components** (buttons/logos with an opaque `primary` background) are fixed in white** (`Color.White`),
+  **It is prohibited** to use `MaterialTheme.colorScheme.onPrimary` and other following colors that will change with the theme color; light background (primary plus transparency)
+  Secondary styles only use theme color text.
 
-- 新增任何颜色先检查 `Color.kt` 是否已有现成常量；中性色必须统一收口到 `Color.kt`，不在页面内散落硬编码。
+- Before adding any new color, check whether `Color.kt` already has a ready-made constant; neutral colors must be unified to `Color.kt`, and no hard coding is scattered in the page.
 
-### 3.5 组件容器/背景色的取色约定
+### 3.5 Color selection convention for component container/background color
 
-组件（卡片、列表项、弹窗内容项、设置项容器等）的背景色**不得依赖**
-`colorScheme.surface*` / `surfaceContainer` 等 scheme 颜色来自动跟随外观模式——这些 scheme
-颜色可能被主题函数固定写死（如 `MiuixSettingsTheme` 深浅色分支都设为 `NavWhite`），且弹窗等
-`Dialog` 组合可能不在目标 Miuix/Material 主题作用域内，导致背景色不随「外观模式」变化。
+The background color of components (cards, list items, pop-up content items, setting item containers, etc.) **must not be relied upon**
+`colorScheme.surface*` / `surfaceContainer` and other scheme colors to automatically follow the appearance mode - these schemes
+The color may be fixed and hard-coded by the theme function (such as `MiuixSettingsTheme` both dark and light branches are set to `NavWhite`), and pop-up windows, etc.
+`Dialog` The combination may not be within the scope of the target Miuix/Material theme, resulting in the background color not changing with the "Appearance Mode".
 
-统一做法：需要随「外观模式」变色的组件容器，**直接引用** **`theme/Color.kt`** **的计算常量**（`get()`
-读取 `AppThemeColors.isDark` 的 snapshot state，变化即触发重组）：
+Unified approach: For component containers that need to change color with the "Appearance Mode", **directly reference** the calculation constant** of **`theme/Color.kt`** ** (`get()`
+Read the snapshot state of `AppThemeColors.isDark`, changes trigger reorganization):
 
-- 卡片/导航栏/组件容器（含弹窗背景） → `NavWhite`
+- Card/navigation bar/component container (including pop-up background) → `NavWhite`
 
-- 弹窗内的条目容器（如 `AppNavItem` 传 `containerColor = DialogItemSurface`、手写条目行用
-  `DialogItemSurface`） → 与弹窗背景形成对偶反差
+- The entry container in the pop-up window (such as `AppNavItem` to pass `containerColor = DialogItemSurface`, handwritten entry line)
+  `DialogItemSurface`) → Form a dual contrast with the pop-up window background
 
-- **复古玻璃外观风格（应用设置 → 外观主题 = 复古玻璃）**：页面背景固定深色画面
-  （黑灰渐变 + 主题色对角环境光，见 `theme/GlassStyle.kt`），
-  `PageGrey` 透明、`TextColor` 恒浅色；卡片/条目/弹窗/输入框统一 0.5dp 发丝描边（`Modifier.glassBorder()`）。
-  此模式下「外观模式」不可用（置灰），色调轮盘保持可用（环境光随主题色变化）。
-  新增组件必须走动态常量与 `glassBorder`，不得硬编码玻璃色值。真 backdrop 采样仅限白名单
-  （液态玻璃底栏、透镜底栏、悬浮按钮导航的主子按钮）；弹窗/抽屉是独立窗口，**无法**采样主窗口内容，
-  只能用半透明面板 + 遮罩 + 光学描边，不要为它们接 backdrop。
+- **Retro Glass Appearance Style (App Settings → Appearance Theme = Retro Glass)**: Fixed dark screen for page background
+  (Black-gray gradient + theme color diagonal ambient light, see `theme/GlassStyle.kt`),
+  `PageGrey` transparent, `TextColor` constant light color; card/entry/pop-up window/input box unified 0.5dp hairline stroke (`Modifier.glassBorder()`).
+  In this mode, "Appearance Mode" is unavailable (grayed out), and the hue wheel remains available (the ambient light changes with the theme color).
+New components must use dynamic constants and `glassBorder`, and the glass color value must not be hard-coded. True backdrop sampling is whitelisted only
+  (Liquid glass bottom bar, lens bottom bar, main and sub-buttons of floating button navigation); the pop-up window/drawer is an independent window and cannot sample the content of the main window.
+  Only use translucent panels + masks + optical strokes, do not connect them to a backdrop.
 
-- **白雾玻璃外观风格（应用设置 → 外观主题 = 白雾玻璃）**：页面背景为模糊图片底图
-  （`drawable-nodpi/bg_milk_glass.webp`，运行期 64dp 高斯模糊）+ 16% 白纱 + 38% 压暗 + 主题色低透明度环境光；
-  `PageGrey` 透明，页面级文字用 `PageTextColor`（近白），条目正文用 `TextColor`（深灰黑）。
-  `NavWhite` 为 70% 白纱（`MilkSurface`，目标 L≈211），条目直接叠在模糊底图上；弹窗/抽屉面板用
-  `MilkGlassPanelBackground`（同一张页面底图 + 50% 白纱），弹窗内条目用 `DialogItemSurface`
-  （`MilkItemOnPanel` = 45% 白纱；面板已有 50% 白纱，叠加后最终 L≈215，与页面条目视觉一致）。
-  白雾条目**不加**
-  `glassBorder`、不加投影；圆角仍只取「应用圆角调整」统一值（默认 15dp）。
-  Miuix 的 `onBackground` 在该风格下取深色（库内 preference 标题与卡片共用该色槽），
-  因此 Miuix 页顶栏必须使用 `PageTextColor`（`AppTopBar` 默认值已处理；不得再传
+- **White Fog Glass Appearance Style (App Settings → Appearance Theme = White Fog Glass)**: The page background is a blurred image basemap
+  (`drawable-nodpi/bg_milk_glass.webp`, 64dp Gaussian blur at runtime) + 16% white gauze + 38% darkening + theme color low transparency ambient light;
+  `PageGrey` is transparent, use `PageTextColor` (near white) for page-level text, and `TextColor` (dark gray and black) for entry text.
+  `NavWhite` is 70% white yarn (`MilkSurface`, target L≈211), the items are directly overlaid on the fuzzy base map; pop-up window/drawer panel is used
+  `MilkGlassPanelBackground` (the same page base image + 50% white gauze), the items in the pop-up window use `DialogItemSurface`
+  (`MilkItemOnPanel` = 45% white yarn; the panel is already 50% white yarn, and the final L≈215 after superposition is visually consistent with the page entry).
+  White mist entry **not added**
+  `glassBorder`, no projection is added; the rounded corners still only take the uniform value of "Apply Fillet Adjustment" (default 15dp).
+  Miuix's `onBackground` takes a dark color in this style (the preference title and card in the library share this color slot),
+Therefore, the Miuix page top bar must use `PageTextColor` (`AppTopBar` The default value has been processed; it must not be passed
   `MiuixTheme.colorScheme.onBackground`）。
-  此模式下「外观模式」不可用（置灰），色调轮盘保持可用。
-  底部导航保持默认「液态玻璃 · 经典」，不新增导航栏形态；仅做亮玻璃 + 主题色轻染的配色适配
-  （表面亮度高于页面 item，阴影同样减弱），主题色变化时导航栏同步换色。
+  Appearance Mode is unavailable (grayed out) in this mode, and the Hue Wheel remains available.
+  The bottom navigation remains the default "Liquid Glass·Classic", and no new navigation bar form is added; only the color matching of bright glass + light dyeing of the theme color is done
+  (The surface brightness is higher than the page item, and the shadow is also weakened). When the theme color changes, the navigation bar changes color simultaneously.
 
-- **底部抽屉/面板（`ModalBottomSheet`）→ 按「页面灰底」处理**：`ModalBottomSheet` 的 `containerColor` 通常取 `colorScheme.background`（浅/深随外观模式，等同页面背景），因此抽屉内条目（`AppNavItem` 等）必须传 `NavWhite`（灰底白卡），**不要**套用「弹窗白底灰卡」用 `PageGrey`——否则 item 与抽屉背景同色融为一体（如游戏操作抽屉 GameActionsSheet）。
-  白雾玻璃是例外：抽屉面板用 `MilkGlassPanelBackground`（页面底图 + 白纱），条目用
-  `DialogItemSurface`（`MilkItemOnPanel` 45% 白纱；叠加在 50% 面板后与页面条目同亮度），
-  仍保持亮面板/亮条目的层级。
+- **Bottom drawer/panel (`ModalBottomSheet`) → Processed as "page gray background"**: `ModalBottomSheet`'s `containerColor` usually takes `colorScheme.background` (light/dark depends on the appearance mode, the same as the page background), so the entries in the drawer (`AppNavItem`, etc.) must pass `NavWhite` (white card on gray background), **Do not** apply "pop-up window gray card on white background" `PageGrey`--Otherwise, the item and the drawer background are of the same color (such as the game action drawer GameActionsSheet).
+  The exception is white fog glass: used for drawer panels `MilkGlassPanelBackground` (page base image + white gauze), used for entries
+  `DialogItemSurface` (`MilkItemOnPanel` 45% white yarn; superimposed on 50% panel with the same brightness as the page entry),
+  Still maintains the light panel/light item hierarchy.
 
-- **游戏操作抽屉（`GameActionsSheet`）关闭 Material 拖拽手势**：统一传 `sheetGesturesEnabled = false`。
-  `ui/common/motion/SheetMotion.kt` 的 `MotionSheetController` 接管抽屉运动，另加跟手下拉关闭：
-  松手时以「位置 + 约 0.12s 惯性投影」判定，超过抽屉高度约 1/3 收起，否则回弹——慢拉按位置，明显的快速下甩也能收起；
-  只有直接拉抽屉（内容 / 把手）才计速度，列表滚到顶后的剩余惯性不会转交抽屉，因此不会重现下述快速滑动误关的问题。
-  遮罩不用 Material3 自带的（`scrimColor` 经 `MotionSheetController.nativeScrim` 给透明，仍负责点遮罩关闭），由 `motionSheetSurface(controller, scrim)` 自绘：透明度 = 遮罩色 alpha × 抽屉露出比例（`controller.cover`），升起时渐显、下沉 / 下拉时同步渐隐，停稳时与原遮罩逐像素一致（原来是抽屉一出现整片「啪」地变暗、抽屉走完了灰色再慢慢褪，两件事各演各的）；收起 = 位移独自下沉，抽屉底边越过屏幕底边（位移 ≥ 抽屉高度）的那一帧直接移除，不再调 Material3 的 `hide()`（它会在抽屉已离屏后再空等一段动画、窗口还拦着点击）。展开弹簧要克制（阻尼 0.82，过冲约 1%），像抽屉被推上来再轻轻落稳，不要做成果冻式来回弹。抽屉背后的页面随露出比例褪色、妙妙工具侧栏背后的主界面页面区随遮罩进度整体轻轻后退（翻折景深：被盖住的页面随进度绕远离浮层的那条边向后翻折最多 12° 并褪色（饱和度最多降 50%，Android 12+），**只有左右方向**；**只保留左右方向的翻折**：侧栏绕右缘、页面推入绕左缘（参数共用 `depthFold`）；抽屉与弹窗（`AppAlertDialog`）从下方升起时**不再上下翻折页面**（`FoldAxis` 里没有 `Top`，不要加回来），改成页面「下沉」：整页以**正中**为枢轴缩小到约 0.94、正着往里沉（页面不裁圆角），浮层收起 / 被下拉时同步升回，再加褪色；缩小量取自 mochi 底部面板录屏逐帧量出的值（宽 1149 → 1082px；页面压暗约四成由浮层自己的遮罩负责，下沉不再叠压暗）。**枢轴不要放偏下**：录屏里量出的不动点在高度 71% 处（顶部下沉、底部上收），但那是整屏页面、底部被面板盖住；放进底栏固定的主界面，偏下的枢轴看上去就是整个界面往下缩。**下沉幅度是设计过的**，不是处处全幅：强度随浮层盖住屏幕的比例走（`sinkStrengthFor`：满屏面板 1、半屏抽屉约 0.75、下限 0.5；弹窗固定 `DialogSinkStrength` 0.7），`SheetBackdrop.sink` = 各浮层「展开进度 × 强度」取最大（与翻折 / 褪色一样不叠加）；宽屏（平板 / 横屏）两侧最多收进去 20dp（`SinkMaxInsetDp`），否则按比例会缩进几十 dp；进度按 1/64 一档量化。下沉是 `depthFoldStack` 的**最内层**（`drawPhaseLayers` 三层：下沉 / 侧栏翻折 / 推入翻折 + 褪色，仍是绘制阶段图层，不要改成整页容器的 `graphicsLayer`），命中测试不跟随，只在浮层遮住页面（不接收触摸）时有意义；同一页面区上多个来源只挂一层（`depthFoldStack`），按进度最大的那个走，不叠加、不互相抵消；Web 首页（WebView）不褪色，免得与 Chromium 的离屏绘制打架；曾试过「缩小 + 圆角卡片」后退（页面整体漂移、显得怪，已撤；现在的下沉不裁圆角、只缩放位移）与磨砂模糊（全屏模糊让抽屉打开那几帧 GPU 耗时涨到约 20ms，掉帧耗电），磨砂模糊不要再加；与遮罩同步，只改绘制）：页面根（主界面页面区经 `ProvideEntranceAndBackdrop`、二级页面壳 `AppScreenScaffold`）`rememberSheetBackdrop()` 并经 `LocalSheetBackdrop` 提供给子树（没提供的地方抽屉 / 弹窗不会翻折页面，这个必须检查），再把句柄交给 `depthFoldStack`；抽屉里 `BindBackdrop`、`AppAlertDialog` 里 `Bind { 遮罩进度 }` 登记，侧栏经 `AppSidePanel(backdrop = …)` 登记（用遮罩进度而不是面板本体的回弹驱动），新增浮层照此对齐；底部导航不在页面区里，不受影响。侧栏面板自己的进场用克制的弹簧（`SidePanelEnterSpec`，响应 0.44s、阻尼 0.78），不要用通用大面板进场（`surfaceEnter` 阻尼 0.2，弹得太狠、来回晃好几下显得轻浮）。浮层打开期间页面保持翻折（属于浮层的打开态，关闭后精确回到原样，不改变页面自身的静止外观）；浮层不经收起动画就离开组合时（外部移除、跳转交接结束），后退进度由 `SheetBackdrop` 弹簧退回 0，页面不会瞬间弹回。 设置页「游戏目录」抽屉（`SettingsScreen.kt`）同样接入该控制器与入场节拍，目录增删用 `listItemMotion(ListItemPlacement.Reflow)` 过渡。
-  原因：M3 `ModalBottomSheet` 的关闭判定是「位移 > 56dp 或速度 > 125dp/s」任一命中即关闭（`BottomSheetDefaults`
-  的 `PositionalThreshold` / `VelocityThreshold`，1.4.0 起 `rememberModalBottomSheetState` 不暴露这两个阈值），
-  且列表到顶后的剩余手势/惯性会转交抽屉，导致用户"滑动稍微快一点"就误关抽屉。新增抽屉照此对齐；
-  内容滚动与条目点击不受影响。
+- **Game action drawer (`GameActionsSheet`) closes Material drag gesture**: unified transmission `sheetGesturesEnabled = false`.
+  The `ui/common/motion/SheetMotion.kt` and the `MotionSheetController` take over drawer movement, plus follow-up pull-down closure:
+  When letting go, it is judged by "position + about 0.12s inertial projection". It exceeds about 1/3 of the height of the drawer to retract, otherwise it will rebound - pull and press the position slowly, and it can be retracted even if it is swung downwards quickly.
+  Only when the drawer (content/handle) is pulled directly is the speed counted. The remaining inertia after the list is scrolled to the top will not be transferred to the drawer, so the following problem of fast sliding and mis-closing will not be reproduced.
+The mask does not come with Material3 (`scrimColor` is made transparent by `MotionSheetController.nativeScrim`, and is still responsible for closing the mask). It is self-drawn by `motionSheetSurface(controller, scrim)`: transparency = mask color alpha × drawer exposure ratio (`controller.cover`), gradually appears and sinks when rising / When pulled down, it fades out synchronously, and when it stops, it is consistent with the original mask pixel by pixel (it turns out that the entire drawer becomes dark as soon as it appears, and the gray color slowly fades after the drawer is finished, and the two things play their own roles); collapse = the displacement sinks alone, and the frame where the bottom edge of the drawer crosses the bottom edge of the screen (displacement ≥ drawer height) is directly removed, and the Material3 is no longer adjusted. `hide()` (It will wait for an animation after the drawer is off the screen, and the window will still block clicks). The expansion spring should be restrained (damping 0.82, overshoot about 1%), like a drawer being pushed up and then gently settling down, and not bouncing back like jelly. The page behind the drawer fades with the exposure ratio, and the main interface page area behind the Miaomiao tool sidebar recedes slightly with the masking progress (folding depth of field: the covered page is folded back up to 12° around the edge away from the floating layer as the progress progresses and fades (saturation is reduced by up to 50%, Android 12+), **Only the left and right directions**; **Only the left and right directions are retained**: The sidebar goes around the right edge, and the page is pushed around the left edge (shared parameters) `depthFold`); when the drawer and pop-up window (`AppAlertDialog`) rise from the bottom, the page will no longer flip up and down** (`FoldAxis` does not have `Top`, do not add it back), and the page will "sink": the whole page will be reduced to about 0.94 with the **center** as the pivot, and it will sink inwards (the page will not have rounded corners), and the floating layer will be folded / When it is pulled down, it will be raised simultaneously and faded; the reduction amount is taken from the value measured frame by frame in the mochi bottom panel screen recording (width 1149 → 1082px; about 40% of the page is darkened by the mask of the floating layer itself, and the sinking will no longer overlap the darkening) **Do not place the pivot lower**: the fixed point measured in the screen recording is at 71% of the height. (the top sinks and the bottom rises), but that is the whole screen page, and the bottom is covered by the panel; when it is placed in the fixed main interface of the bottom bar, the lower pivot looks like the entire interface shrinks downwards. **The sinking range is designed**, not full width everywhere: the strength depends on the proportion of the floating layer covering the screen (`sinkStrengthFor`: full screen panel 1, half screen drawer about 0.75, lower limit 0.5; pop-up window fixed `DialogSinkStrength` 0.7), `SheetBackdrop.sink` = The "expansion progress × intensity" of each floating layer is maximized (no overlap like folding/fading); widescreen (flat/horizontal screen) can be retracted up to 20dp (`SinkMaxInsetDp`) on both sides, otherwise it will be indented by dozens of dp proportionally; the progress is quantized in 1/64 steps. The sinking is `depthFoldStack` The **innermost layer** (`drawPhaseLayers` three layers: sinking / sidebar folding / push folding + fade, it is still the drawing stage layer, do not change it to the full page container `graphicsLayer`), the hit test does not follow, it is only meaningful when the floating layer covers the page (does not receive touches); multiple sources on the same page area only hang one layer (`depthFoldStack`), follow the one with the largest progress, do not overlap, do not cancel each other; Web The home page (WebView) does not fade, so as not to fight with Chromium's off-screen drawing; I have tried "zoom + rounded card" to retreat (the page as a whole drifts and looks strange, and has been withdrawn; now the sinking does not cut the rounded corners, only scales the displacement) and frosted blur (full-screen blur makes the GPU time increase to about 20ms in the few frames when the drawer is opened, and dropped frames consume power), do not add frosted blur; synchronize with the mask, only change the drawing): Page root (main interface page area) `ProvideEntranceAndBackdrop`, secondary page shell `AppScreenScaffold`) `rememberSheetBackdrop()` and provide it to the subtree through `LocalSheetBackdrop` (the drawer/pop-up window will not fold the page if it is not provided, this must be checked), and then give the handle to `depthFoldStack`; in the drawer `BindBackdrop`, `AppAlertDialog`, `Bind { 遮罩进度 }` Register, the side column is registered by `AppSidePanel(backdrop = …)` (driven by the mask progress instead of the rebound of the panel body), and the new floating layer is aligned accordingly; the bottom navigation is not in the page area and is not affected. Use a restrained spring (`SidePanelEnterSpec`, response 0.44s, damping 0.78) for the side rail panel's own entry. Do not use a general large panel approach (`surfaceEnter` damping 0.2, spring too hard and rock back and forth several times to appear frivolous). The page remains folded during the opening of the floating layer (it belongs to the open state of the floating layer, and returns to the original state exactly after closing, without changing the static appearance of the page itself); when the floating layer leaves the combination without the folding animation (external removal, jump handover ends), the retreat progress is returned from `SheetBackdrop` to 0 by the spring, and the page will not bounce back instantly. The "Game Catalog" drawer (`SettingsScreen.kt`) on the settings page is also connected to the controller and the entry rhythm. Directory additions and deletions are transitioned with `listItemMotion(ListItemPlacement.Reflow)`.
+Reason: The closing judgment of M3 `ModalBottomSheet` is "displacement > 56dp or speed > 125dp/s" and it will be closed if any one hits (`BottomSheetDefaults`
+  `PositionalThreshold` / `VelocityThreshold`, `rememberModalBottomSheetState` from 1.4.0 does not expose these two thresholds),
+  And the remaining gestures/inertia after the list reaches the top will be transferred to the drawer, causing the user to close the drawer by mistake by "swiping a little faster". New drawers will be aligned accordingly;
+  Content scrolling and item clicks are not affected.
 
-- 页面背景 → `PageGrey`
+- Page background → `PageGrey`
 
-- 文字 → `TextColor`
+- Text → `TextColor`
 
-通过 `MiuixTheme`/`MaterialTheme` 的 `colorScheme` 取容器背景属于**反例**（例：弹窗内项目用
-`MiuixTheme.colorScheme.surfaceContainer` 不会随外观模式变色，应改用 `theme/Color.kt` 对应容器常量——
-页面条目 `NavWhite`、弹窗内条目 `DialogItemSurface`）。
-仅当某 scheme 颜色确为实时计算且随外观模式变化时才允许引用。
+Using `MiuixTheme`/`MaterialTheme`’s `colorScheme` to obtain the container background is a **counterexample** (for example: the item in the pop-up window uses
+`MiuixTheme.colorScheme.surfaceContainer` will not change color with the appearance mode. You should use `theme/Color.kt` corresponding container constants instead--
+Page entry `NavWhite`, pop-up window entry `DialogItemSurface`).
+References are only allowed if a scheme color is calculated in real time and changes with the appearance mode.
 
-### 4. 层级要求
+### 4. Level requirements
 
-- 任何页面根组件必须包在 `TyranorNextTheme {}` 或 `MiuixSettingsTheme {}` 内，且主题必须最外层（Activity `setContent` 中包裹）。
+- Any page root component must be wrapped in `TyranorNextTheme {}` or `MiuixSettingsTheme {}`, and the theme must be the outermost layer (wrapped in Activity `setContent`).
 
-- `MiuixSettingsTheme` 只提供 Miuix 主题，页面内部若用到 `MaterialTheme.*`（如弹窗、typography），外层仍须有 `TyranorNextTheme`（所有现有 Activity 均已满足，新增页面须遵循）。
+- `MiuixSettingsTheme` only provides Miuix themes. If `MaterialTheme.*` is used inside the page (such as pop-up windows, typography), the outer layer must still have `TyranorNextTheme` (all existing activities are satisfied, and new pages must follow).
 
-- XML / drawable 资源中**禁止**出现主题色（启动图标等除外）。
-
-***
-
-## 测试与审核
-
-使用 Android CLI 做设备审查前，先发现并阅读其中适用的审查技能；工具或技能不可用时记录缺失条件，继续可执行的本地审查，不编造已安装或已通过的结果。需要指定 SDK 时，将实际路径传给 `--sdk`。
-
-必须强制性多个相互独立的 Agent 或 子Agent 从不同角度重新检查代码，例如：
-代码逻辑审核：检查实现逻辑、状态流转、边界条件以及潜在逻辑错误。
-架构审核：检查模块职责、依赖关系、代码耦合以及是否破坏现有架构。
-代码健壮性审核：检查异常处理、空值、资源释放、线程安全、生命周期以及极端输入。
-回归风险审核：分析修改是否可能影响现有功能、其他引擎或既有调用链。
-代码规范审核：检查代码风格、命名、重复代码、无效代码以及是否符合 AGENTS.md 和项目现有规范。
-
-JVM 回归使用 JUnit 4，位于 app/engine 各自的 `src/test/`；覆盖扫描、设置解析、存档、输入、宿主生命周期与图形策略。测试聚焦行为和边界，不镜像实现，也不为纯文档修改新增业务测试。真机用例与 release R8 probe 的构建、安装和能力边界分别见 [androidTest](app/src/androidTest/README.md) 与 [releaseProbe](app/src/releaseProbe/README.md)；普通 Android CI 未自动运行设备验收。
-
-设备测试 JNI probe 的构建脚本按 Windows/Linux/macOS 选择 NDK host 与编译器文件名；本机须安装上述 NDK。WebDAV 专用设备验收与不加载原生库的旧版系统验证边界见 [WebDAV 设备记录](docs/WebDAV-device-acceptance.md)，不得把框架测试当作游戏运行库验收。
-
-Room schema 变更须提交 `app/schemas/` 并添加显式 `Migration`；仅既有 v1→v2 与降级恢复保留破坏性重建策略，不扩大例外。
+- Theme colors are **disallowed** in XML/drawable resources (except for startup icons, etc.).
 
 ***
 
-## 构建
+## Testing and Reviewing
 
-- 使用仓库 Gradle Wrapper；CI 使用 JDK 17。安装 app 平台 `android-37.0`、engine 平台 `android-36`、Build Tools 37.0.0、NDK `28.0.13004108` 与 CMake `3.22.1`，通过未跟踪的 `local.properties`（`sdk.dir=...`）或 `ANDROID_HOME` 指定 SDK。`minSdk=26`、`targetSdk=36`，原生库仅 arm64-v8a。
+Before using the Android CLI to conduct device audits, first discover and read the applicable audit skills; record missing conditions when tools or skills are unavailable, continue executable local audits, and do not fabricate installed or passed results. When you need to specify the SDK, pass the actual path to `--sdk`.
 
-| 命令（仓库根目录） | 用途 |
+It is necessary to force multiple independent Agents or sub-Agents to recheck the code from different angles, for example:
+Code logic review: Check implementation logic, state flow, boundary conditions, and potential logic errors.
+Architecture audit: Check module responsibilities, dependencies, code coupling, and whether it breaks the existing architecture.
+Code robustness review: Check exception handling, null values, resource release, thread safety, life cycle, and extreme input.
+Regression risk review: Analyze whether modifications may affect existing functionality, other engines, or existing call chains.
+Code Standards Review: Checks code style, naming, duplicate code, invalid code, and compliance with AGENTS.md and the project’s existing standards.
+
+JVM regression uses JUnit 4, located in app/engine respective `src/test/`; covering scanning, settings parsing, archiving, input, host lifecycle and graphics policies. The tests focus on behaviors and boundaries, and do not mirror implementations or add business tests for pure document modifications. The construction, installation and capability boundaries of real machine use cases and release R8 probe are shown in [androidTest](app/src/androidTest/README.md) and [releaseProbe](app/src/releaseProbe/README.md) respectively; ordinary Android CI does not automatically run device acceptance.
+
+The build script of the device test JNI probe selects the NDK host and compiler file name according to Windows/Linux/macOS; the above NDK must be installed on this machine. The boundaries between WebDAV-specific device acceptance and verification of older systems that do not load native libraries are shown in [WebDAV Device Record] (../docs/WebDAV-device-acceptance.md). Framework testing must not be regarded as game runtime library acceptance.
+
+Room schema changes must commit `app/schemas/` and add explicit `Migration`; only existing v1→v2 and downgrade recovery retain the destructive rebuild policy, no exceptions are expanded.
+
+***
+
+## Build
+
+- Use the repository Gradle Wrapper; CI uses JDK 17. Install app platform `android-37.0`, engine platform `android-36`, Build Tools 37.0.0, NDK `28.0.13004108` and CMake `3.22.1`, specifying the SDK via untracked `local.properties` (`sdk.dir=...`) or `ANDROID_HOME`. `minSdk=26`, `targetSdk=36`, the native library is only arm64-v8a.
+
+| Command (warehouse root directory) | Purpose |
 | --- | --- |
-| `./gradlew assembleDebug --no-daemon` | 构建 Debug APK，输出到 `app/build/outputs/apk/debug/` |
-| `./gradlew testDebugUnitTest --no-daemon` | 执行 app 与 engine 的 JVM 回归 |
-| `./gradlew :app:lintDebug :engine:lintDebug --no-daemon` | 执行两模块 Android lint |
-| `python tools/check-hardcoded-ui-strings.py` | 离线检查三语言字符串键与 Kotlin CJK 字面量 |
-| `python tools/check-motion-boundaries.py` | 检查业务页面是否绕开具名动效入口 |
-| `./gradlew -p buildSrc graphicsResourcesRegression --no-daemon` | 验证图形资源归属与校验逻辑 |
-| `./gradlew :engine:jsHarness --no-daemon` | 用本地 Node.js 验证 Web v2 桥；也接入 `:engine:check`（本地/人工门禁） |
-| `cargo test --manifest-path engine/rust/Cargo.toml --locked` | 修改 XP3 Rust 时运行宿主测试（本地/人工门禁） |
-| `./gradlew :app:printAppVersion --no-daemon` | 输出版本名与自动推导的 versionCode |
+| `./gradlew assembleDebug --no-daemon` | Build Debug APK, output to `app/build/outputs/apk/debug/` |
+| `./gradlew testDebugUnitTest --no-daemon` | Execute JVM regression of app and engine |
+| `./gradlew :app:lintDebug :engine:lintDebug --no-daemon` | Execute two modules Android lint |
+| `python tools/check-hardcoded-ui-strings.py` | Offline inspection of trilingual string keys and Kotlin CJK literals |
+| `python tools/check-motion-boundaries.py` | Check whether the business page bypasses the named animation entrance |
+| `./gradlew -p buildSrc graphicsResourcesRegression --no-daemon` | Verify graphics resource ownership and verification logic |
+| `./gradlew :engine:jsHarness --no-daemon` | Authenticating the Web v2 bridge with local Node.js; also accessing `:engine:check` (local/manual access control) |
+| `cargo test --manifest-path engine/rust/Cargo.toml --locked` | Running host tests when modifying XP3 Rust (local/human gated) |
+| `./gradlew :app:printAppVersion --no-daemon` | Output version name and automatically derived versionCode |
 
-`:engine:jsHarness` 与 `cargo test` 目前是本地/人工门禁，Android CI 不自动执行；PR 必须记录实际执行结果（未执行时说明原因），不得用 JVM 回归或构建成功替代。
+`:engine:jsHarness` and `cargo test` are currently local/manual access control, and Android CI does not execute automatically; the PR must record the actual execution results (explain the reason if not executed), and must not be replaced by JVM regression or build success.
 
-Windows PowerShell 使用 `./gradlew.bat`；Linux/macOS 使用 `./gradlew`。Python、Node、Rust 按相关任务安装；普通 Gradle 构建不运行 Rust 重编。执行 `check` 时仅在明确缺 Node 的场景可用 `-PskipJsHarness` 跳过，并在验证记录中说明。
+Windows PowerShell uses `./gradlew.bat`; Linux/macOS uses `./gradlew`. Python, Node, and Rust are installed according to related tasks; ordinary Gradle builds do not run Rust recompilation. When executing `check`, it is only available in scenarios where Node is clearly missing. `-PskipJsHarness` Skip it and explain it in the verification record.
 
-`HIKARINAGI_CLIENT_ID` 可由环境、`local.properties` 或 Gradle 属性提供（按此顺序取值）；它配置 OAuth 客户端，不应填写用户 token。`BANGUMI_CLIENT_ID` / `BANGUMI_CLIENT_SECRET` 同理（Bangumi OAuth 令牌交换必须携带 client_secret，经 BuildConfig 注入、不入库；第三方使用者需在 bgm.tv/dev/app 自行注册，**应用回调地址必须登记为 `tyranornext://oauth/bangumi`**——授权为浏览器一次性网页流程，授权后浏览器跳转该 scheme，由 AppAuth 的 `RedirectUriReceiverActivity`（exported）接收并转发至应用内回调 Activity（exported=false）完成校验；不注册应用的用户可在应用内粘贴个人访问令牌，next.bgm.tv/demo/access-token 生成、无需应用凭据）。`NEXTMOE_CLIENT_ID` 同理（未萌 NextMoe 为 Public Client + 强制 PKCE S256，不携带 client_secret；NextMoe 禁止自定义 scheme 与 `localhost`，在开发者控制台「用户登录」卡片开启后将回调地址登记为 **`http://127.0.0.1/callback`**，scope 勾选 `openid`、`profile`、`catalog:read`，应用运行期监听 `127.0.0.1:0` 临时环回端口接收回调并换码）。不要提交签名密钥、认证数据或商业游戏资产。测试安装采用隔离包名 `TYRANOR_APPLICATION_ID=com.tyranor.next.ethornelltest`，避免覆盖正式安装；PowerShell 用 `$env:TYRANOR_APPLICATION_ID = 'com.tyranor.next.ethornelltest'`，操作后恢复。`TYRANOR_APP_LABEL` 可按同一来源（环境/local.properties/Gradle 属性）注入 launcher 应用名占位符，默认回落 `@string/app_name`（见 `app/build.gradle.kts` 的 `launcherLabel`）。
+`HIKARINAGI_CLIENT_ID` Can be provided by the environment, `local.properties` or a Gradle property (in that order); it configures the OAuth client and should not be filled in with a user token. `BANGUMI_CLIENT_ID` / `BANGUMI_CLIENT_SECRET` Similarly (Bangumi OAuth token exchange must carry client_secret, which is injected by BuildConfig and not stored in the database; third-party users need to register themselves at bgm.tv/dev/app, **The application callback address must be registered as `tyranornext://oauth/bangumi`** - authorization is a one-time web page process for the browser. After authorization, the browser jumps to this scheme, which is controlled by AppAuth `RedirectUriReceiverActivity`(exported) is received and forwarded to the in-app callback Activity (exported=false) to complete the verification; users who do not register the application can paste the personal access token in the application, generated by next.bgm.tv/demo/access-token, no application credentials are required). `NEXTMOE_CLIENT_ID` Same reason (NextMoe is Public Client + mandatory PKCE S256, does not carry client_secret; NextMoe prohibits custom scheme and `localhost`, after opening the "User Login" card in the developer console, register the callback address as **`http://127.0.0.1/callback`**, and check the scope `openid`, `profile`, `catalog:read`, the application runs to monitor `127.0.0.1:0` and the temporary loopback port receives the callback and changes the code). Do not submit signing keys, authentication data, or commercial game assets. The test installation uses the isolated package name `TYRANOR_APPLICATION_ID=com.tyranor.next.ethornelltest` to avoid overwriting the official installation; PowerShell uses `$env:TYRANOR_APPLICATION_ID = 'com.tyranor.next.ethornelltest'` to restore after operation. `TYRANOR_APP_LABEL` The launcher application name placeholder can be injected from the same source (environment/local.properties/Gradle property) and falls back to `@string/app_name` by default (see `app/build.gradle.kts` of `launcherLabel`).
 
-- 发版规则（issue #79）：只修改 `app/build.gradle.kts` 的 `appVersionName`；`versionCode` 由 `versionCodeOf()` 自动推导
-  （`major*1_000_000 + minor*1_000 + patch`，minor/patch 必须 < 1000），禁止手写或回退 `versionCode`。
-  beta-release workflow 会前置校验 versionCode 严格递增，并在构建后核对 APK 实际 versionCode（不一致即失败）。
+- Release rules (issue #79): Only modify `appVersionName` of `app/build.gradle.kts`; `versionCode` is automatically derived from `versionCodeOf()`
+  (`major*1_000_000 + minor*1_000 + patch`, minor/patch must be < 1000), handwriting or rollback is prohibited `versionCode`.
+  The beta-release workflow will pre-verify that the versionCode is strictly incremented, and check the actual versionCode of the APK after building (if inconsistent, it will fail).
 

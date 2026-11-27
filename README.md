@@ -2,7 +2,7 @@
   <img src="screenshots/index1.png" alt="Tyranor Next" width="900" />
 </p>
 
-**Language**: English | [中文](README.zh-CN.md)
+**Language**: English | [中文](zh/README.md)
 
 A multi-engine visual novel (galgame) emulator for Android, built as a **reverse-engineered rewrite of the Tyranor emulator**. See [SPEC.md](SPEC.md) for the exact features and compatibility boundaries.
 
@@ -124,7 +124,7 @@ Development and maintenance docs: [repository rules](AGENTS.md) · [architecture
 
 Output goes to `app/build/outputs/apk/debug/`. Requires an Android SDK (local platform `android-37.0`).
 
-CI uses JDK 17; the engine module also needs the Android 36 platform, Build Tools 37.0.0, NDK 28.0.13004108 and CMake 3.22.1. On Windows use `./gradlew.bat`. JVM regression tests run with `./gradlew testDebugUnitTest --no-daemon`; the full check commands and device acceptance limits are in [AGENTS.md](AGENTS.md#构建). A normal Gradle build uses the committed runtime libraries and does not rebuild every native engine.
+CI uses JDK 17; the engine module also needs the Android 36 platform, Build Tools 37.0.0, NDK 28.0.13004108 and CMake 3.22.1. On Windows use `./gradlew.bat`. JVM regression tests run with `./gradlew testDebugUnitTest --no-daemon`; the full check commands and device acceptance limits are in [AGENTS.md](AGENTS.md#build). A normal Gradle build uses the committed runtime libraries and does not rebuild every native engine.
 
 ## Directory layout
 

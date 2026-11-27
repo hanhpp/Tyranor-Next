@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="screenshots/index1.png" alt="Tyranor Next" width="900" />
+  <img src="../screenshots/index1.png" alt="Tyranor Next" width="900" />
 </p>
 
-**语言 / Language**: [English](README.md) | 中文
+**语言 / Language**: [English](../README.md) | 中文
 
 基于 **Tyranor 模拟器逆向重写** 的多引擎视觉小说（Galgame）模拟器，面向 Android 平台。具体功能与兼容边界见 [SPEC.md](SPEC.md)。
 
@@ -13,27 +13,27 @@ iOS版本计划中...  鸿蒙设备可使用卓易通安装
 
 默认主题界面（浅色）
 <p align="center">
-  <img src="screenshots/index2.png" alt="Tyranor Next" width="900" />
+  <img src="../screenshots/index2.png" alt="Tyranor Next" width="900" />
 </p>
 
 三种不同风格主题（不包含深浅色模式对比）
 <p align="center">
-  <img src="screenshots/index3.png" alt="Tyranor Next" width="900" />
+  <img src="../screenshots/index3.png" alt="Tyranor Next" width="900" />
 </p>
 
 多种个性化设置（部分展示）
 <p align="center">
-  <img src="screenshots/index4.png" alt="Tyranor Next" width="900" />
+  <img src="../screenshots/index4.png" alt="Tyranor Next" width="900" />
 </p>
 
-更多拓展功能（部分展示，第三方插件支持见 [docs/第三方APK运行时模块接入指南.md](docs/第三方APK运行时模块接入指南.md)）
+更多拓展功能（部分展示，第三方插件支持见 [docs/第三方APK运行时模块接入指南.md](../docs/第三方APK运行时模块接入指南.md)）
 <p align="center">
-  <img src="screenshots/index5.png" alt="Tyranor Next" width="900" />
+  <img src="../screenshots/index5.png" alt="Tyranor Next" width="900" />
 </p>
 
 画面超分（共用画质滤镜链，历史配置截图）
 <p align="center">
-  <img src="screenshots/index6.png" alt="Tyranor Next" width="900" />
+  <img src="../screenshots/index6.png" alt="Tyranor Next" width="900" />
 </p>
 
 ## 感谢各位贡献者们！一起成为光吧！
@@ -90,7 +90,7 @@ iOS版本计划中...  鸿蒙设备可使用卓易通安装
 
 欢迎参与项目开发与维护！
 
-在提交 Pull Request 前，请先阅读务必阅读遵守 [贡献指南](./CONTRIBUTING.md)。
+在提交 Pull Request 前，请先阅读务必阅读遵守 [贡献指南](.././CONTRIBUTING.md)。
 如果不符合贡献指南的要求，可能会被拒绝合并。
 代码务必符合项目整体风格，避免引入新的问题。
 提交前请务必使用项目内AGENTS.md文件内的审核方式进行提交前审核。
@@ -107,14 +107,14 @@ iOS版本计划中...  鸿蒙设备可使用卓易通安装
 
 | 图表 | 类型 | 覆盖内容 |
 | --- | --- | --- |
-| [系统总览](.archify/架构图-系统总览-20261006-022735/architecture-overview.html) | 架构图 | 三层架构、主进程 / 引擎进程族边界、外置模块与模拟器、在线服务集成 |
-| [引擎运行时与原生插件体系](.archify/架构图-引擎运行时-20261006-022735/architecture-engine-runtime.html) | 架构图 | 插件供给链、宿主与 JNI 桥接、预编译运行库、Rust XP3 与 Web 壳 |
-| [应用功能地图](.archify/功能图-应用功能地图-20261006-022735/architecture-feature-map.html) | 功能图 | 六大功能域 × 18 项能力及对应实现组件 |
-| [游戏扫描与入库流程](.archify/流程图-游戏扫描入库-20261006-022735/workflow-scan-import.html) | 流程图 | SAF 授权、目录遍历、引擎识别优先链、差量合并与 Room 落库 |
-| [游戏启动编排流程](.archify/流程图-游戏启动编排-20261006-022735/workflow-launch-orchestration.html) | 流程图 | 四级分流（安卓 / 模拟器 / 外置模块 / 内置引擎）与启动前确认 |
-| [KiriKiri 启动请求时序](.archify/时序图-KiriKiri启动-20261006-022735/sequence-kirikiri-launch.html) | 时序图 | 插件保障 → SAF 镜像 → Intent → JNI 桥接 → TVP 就绪全链路 |
-| [游戏库数据与封面管线](.archify/数据流图-游戏库与封面-20261006-022735/dataflow-library-covers.html) | 数据流图 | 采集、识别、Room 权威存储、prefs 镜像、封面缓存与消费方 |
-| [RPG Maker MV/MZ 存档生命周期](.archify/生命周期图-存档互通-20261006-022735/lifecycle-save-interop.html) | 生命周期图 | 互通同步、格式转化、延迟回前台与中止等状态 |
+| [系统总览](../.archify/架构图-系统总览-20261006-022735/architecture-overview.html) | 架构图 | 三层架构、主进程 / 引擎进程族边界、外置模块与模拟器、在线服务集成 |
+| [引擎运行时与原生插件体系](../.archify/架构图-引擎运行时-20261006-022735/architecture-engine-runtime.html) | 架构图 | 插件供给链、宿主与 JNI 桥接、预编译运行库、Rust XP3 与 Web 壳 |
+| [应用功能地图](../.archify/功能图-应用功能地图-20261006-022735/architecture-feature-map.html) | 功能图 | 六大功能域 × 18 项能力及对应实现组件 |
+| [游戏扫描与入库流程](../.archify/流程图-游戏扫描入库-20261006-022735/workflow-scan-import.html) | 流程图 | SAF 授权、目录遍历、引擎识别优先链、差量合并与 Room 落库 |
+| [游戏启动编排流程](../.archify/流程图-游戏启动编排-20261006-022735/workflow-launch-orchestration.html) | 流程图 | 四级分流（安卓 / 模拟器 / 外置模块 / 内置引擎）与启动前确认 |
+| [KiriKiri 启动请求时序](../.archify/时序图-KiriKiri启动-20261006-022735/sequence-kirikiri-launch.html) | 时序图 | 插件保障 → SAF 镜像 → Intent → JNI 桥接 → TVP 就绪全链路 |
+| [游戏库数据与封面管线](../.archify/数据流图-游戏库与封面-20261006-022735/dataflow-library-covers.html) | 数据流图 | 采集、识别、Room 权威存储、prefs 镜像、封面缓存与消费方 |
+| [RPG Maker MV/MZ 存档生命周期](../.archify/生命周期图-存档互通-20261006-022735/lifecycle-save-interop.html) | 生命周期图 | 互通同步、格式转化、延迟回前台与中止等状态 |
 
 ## 构建
 
@@ -156,7 +156,7 @@ docs/、.archify/                     专题方案、审查记录与可视化
 
 ## 许可证
 
-本项目基于 **GNU General Public License v2.0** 发布（GPL-2.0-only），详见 [LICENSE](LICENSE)。
+本项目基于 **GNU General Public License v2.0** 发布（GPL-2.0-only），详见 [LICENSE](../LICENSE)。
 
 `engine/` 引擎运行时基于 Tyranor 模拟器逆向重写，上游涉及 Kirikiroid2 / ONScripter 等 GPL-2.0 项目，因此整个项目以 GPL-2.0 分发；衍生作品须遵循 GPL-2.0 条款，并随发行物提供完整源码。Miuix 等第三方依赖按各自许可证引入；代码/资产级第三方声明汇总见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
@@ -164,13 +164,13 @@ docs/、.archify/                     专题方案、审查记录与可视化
 | --- | --- | --- | --- |
 | Siglus / RealLive / AVG32 / UK2 | [siglus_rs](https://github.com/xmoezzz/siglus_rs) | MPL-2.0 | 上游仓库 |
 | FVP | [rfvp](https://github.com/xmoezzz/rfvp) | MPL-2.0 | 上游仓库 |
-| Ethornell / BGI | [ethornell-rs](https://github.com/xmoezzz/ethornell-rs) | MPL-2.0 | [源码来源及许可](engine/src/main/assets/licenses/ethornell/upstream-source.txt)、[本地补丁](tools/ethornell/patches/README.md) |
+| Ethornell / BGI | [ethornell-rs](https://github.com/xmoezzz/ethornell-rs) | MPL-2.0 | [源码来源及许可](../engine/src/main/assets/licenses/ethornell/upstream-source.txt)、[本地补丁](../tools/ethornell/patches/README.md) |
 | CMVS | [cmvs-rs](https://github.com/Weiss-UltimateSavior/cmvs-rs) | MIT OR Apache-2.0 | `tools/cmvs/` |
-| SystemNNN | [SystemNNN-Emberfall](https://github.com/PorisRora/SystemNNN-Emberfall)（原版 SystemNNN 由 tinyan 开发） | GPL-2.0-only | [对应源码及构建记录](engine/src/main/assets/licenses/systemnnn/ffmpeg-source.txt)、[归属与许可](engine/src/main/assets/licenses/systemnnn/upstream-source.txt) |
+| SystemNNN | [SystemNNN-Emberfall](https://github.com/PorisRora/SystemNNN-Emberfall)（原版 SystemNNN 由 tinyan 开发） | GPL-2.0-only | [对应源码及构建记录](../engine/src/main/assets/licenses/systemnnn/ffmpeg-source.txt)、[归属与许可](../engine/src/main/assets/licenses/systemnnn/upstream-source.txt) |
 | System35 | [xsystem35-sdl2](https://github.com/kichikuou/xsystem35-sdl2) | GPL-2.0-or-later | `engine/xsystem35/BUILD.md`、`engine/xsystem35/licenses/` |
 | System4 | [xsystem4](https://github.com/nunuhara/xsystem4) / [libsys4](https://github.com/nunuhara/libsys4) | GPL-2.0-or-later | `engine/xsystem4/BUILD.md`、`engine/xsystem4/licenses/` |
 | Anime4K 着色器 | [bloc97/Anime4K](https://github.com/bloc97/Anime4K) | MIT | `engine/src/main/assets/anime4k/` |
-| VN-SR C08 / C12 / C16 | [AAAA1111-Lab/VN-SR](https://github.com/AAAA1111-Lab/VN-SR) | MIT | [VN-SR滤镜集](docs/vnsr-filters.md) |
+| VN-SR C08 / C12 / C16 | [AAAA1111-Lab/VN-SR](https://github.com/AAAA1111-Lab/VN-SR) | MIT | [VN-SR滤镜集](../docs/vnsr-filters.md) |
 
 System35 / System4 的源码取自对应 fork（固定 commit），构建剧本、补丁记录与静态依赖（SDL2、freetype、libwebp、libsndfile 等）的完整许可证文本见上述 BUILD.md 与 `licenses/` 目录。
 

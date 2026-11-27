@@ -1,524 +1,524 @@
-# Tyranor Next — 领域上下文
+# Tyranor Next: Domain Context
 
-Tyranor Next 是面向 Android 的多引擎视觉小说（Galgame）聚合启动器。本上下文定义游戏库、运行环境及应用侧工具使用的项目术语。
+Tyranor Next is a multi-engine visual novel (Galgame) aggregation launcher for Android. This context defines the project terms used by the game library, the runtime environment, and the app-side tools.
 
-相关文档：[SPEC.md](SPEC.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [AGENTS.md](AGENTS.md)
+Related documents: [SPEC.md](SPEC.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [AGENTS.md](AGENTS.md)
 
-## 引擎与运行时
+## Engines and Runtimes
 
-**游戏时长**:
-从 Tyranor Next 启动的内置引擎游戏在前台运行的累计时间，包含加载、标题菜单、自动播放与游戏内视频，后台及锁屏时间不计入。它与「最近打开」记录独立，不代表玩家持续操作或游戏已成功显示首帧。
-_Avoid_: 在线时长、进程存活时间、存档时长
+**Game Duration (游戏时长)**:
+The cumulative time a built-in engine game launched from Tyranor Next runs in the foreground, including loading, the title menu, auto-play, and in-game video; background and lock-screen time do not count. It is independent of the "Recently opened" (最近打开) record and does not mean the player is interacting continuously or that the game has successfully shown its first frame.
+_Avoid_: online duration, process uptime, save duration
 
-**引擎（EngineType）**:
-游戏库用于区分游戏运行时家族与外部启动类别的分类。
-_Avoid_: 游戏类型、格式
+**Engine (引擎, EngineType)**:
+The game library's classification that separates game runtime families from external launch categories.
+_Avoid_: game genre, format
 
-**内置引擎**:
-随 App 分发、无需外置安装的引擎运行时（Kirikiroid2 / krkrsdl3、ONScripter、Artemis、Siglus（siglus_rs Rust 运行时）、RealLive / AVG32 / UK2（siglus_rs game_launcher 软渲染运行时）、FVP（rfvp Rust 运行时）、System35（xsystem35）、System4（xsystem4，与 System35 共用 libSDL2x）、SystemNNN、Ethornell / BGI（实验接入，兼容性未验收）、CMVS（cmvs-rs Rust 运行时，NativeActivity + loader）、Tyrano 网页壳）。RPG Maker MV/MZ 由内置 Web 运行环境承载。
-_Avoid_: 预制引擎、捆绑引擎
+**Built-in Engine (内置引擎)**:
+An engine runtime distributed with the app that needs no external installation (Kirikiroid2 / krkrsdl3, ONScripter, Artemis, Siglus (siglus_rs Rust runtime), RealLive / AVG32 / UK2 (siglus_rs game_launcher software-rendering runtime), FVP (rfvp Rust runtime), System35 (xsystem35), System4 (xsystem4, shares libSDL2x with System35), SystemNNN, Ethornell / BGI (experimental integration, compatibility not yet accepted), CMVS (cmvs-rs Rust runtime, NativeActivity + loader), Tyrano web shell). RPG Maker MV/MZ is carried by the built-in Web runtime environment.
+_Avoid_: prebuilt engine, bundled engine
 
-**引擎运行库包（Runtime Pack）**:
-`NativeRuntimePack` 按引擎家族把大体积预编译库（`libsiglus` / `librfvp` / `libethornell` / `libkrkrsdl3` / IJK 三件套 / System35/4 / `libcmvs_android` / `libsystemnnn`）打成 `assets/engine-runtime/<pack>.zip.xz`，首次启动对应引擎时解压到 `files/engine_runtime/<pack>/` 供宿主按绝对路径 dlopen 的分发单位；`libSDL3.so` 与 `libSDL2_mixer_xs35.so` 不属于运行库包，仍随 APK `lib/`。
-_Avoid_: 运行时模块、内置引擎、原生插件
+**Runtime Pack (引擎运行库包)**:
+The distribution unit in which `NativeRuntimePack` packages the large precompiled libraries per engine family (`libsiglus` / `librfvp` / `libethornell` / `libkrkrsdl3` / the IJK trio / System35/4 / `libcmvs_android` / `libsystemnnn`) into `assets/engine-runtime/<pack>.zip.xz`, unpacked on the first launch of the corresponding engine into `files/engine_runtime/<pack>/` so that the host can dlopen it by absolute path; `libSDL3.so` and `libSDL2_mixer_xs35.so` are not part of the runtime pack and still ship in the APK `lib/`.
+_Avoid_: runtime module, built-in engine, native plugin
 
-**Ethornell / BGI（ETHORNELL）**:
-以 ethornell-rs 重实现承载的实验性内置引擎家族，支持扫描、启动、设置及存档备份/恢复/删除；存档位于游戏目录内的 `savedata`，旧私有存档仅作为一次性迁移来源。该能力不等于商业游戏完整兼容或 PC 存档互通。
-_Avoid_: Winlator BGI 插件、完整 BGI 支持
+**Ethornell / BGI (ETHORNELL)**:
+An experimental built-in engine family carried by the ethornell-rs reimplementation, supporting scanning, launching, settings, and save backup/restore/delete; saves live in `savedata` inside the game directory, and the old private saves serve only as a one-time migration source. This capability does not amount to full compatibility with commercial games or interoperability with PC saves.
+_Avoid_: Winlator BGI plugin, full BGI support
 
-**System3.x / System4（XSYS35 / XSYS4）**:
-AliceSoft 的两代引擎，各为独立的引擎类型（XSYS35 对应 System 3.x，XSYS4 对应 System 4）：目录特征、启动参数与设置互不相同，不合并为一类。
-_Avoid_: System3/4、AliceSoft 引擎
+**System3.x / System4 (XSYS35 / XSYS4)**:
+Two generations of AliceSoft engines, each an independent engine type (XSYS35 for System 3.x, XSYS4 for System 4): the directory characteristics, launch arguments, and settings all differ, so they are not merged into one class.
+_Avoid_: System3/4, AliceSoft engine
 
-**SystemNNN（SYSTEMNNN）**:
-由 tinyan 开发的视觉小说引擎家族。Tyranor Next 的内置实现由 Emberfall 承载。
-_Avoid_: Emberfall 独立播放器、第三方运行时模块
+**SystemNNN (SYSTEMNNN)**:
+A visual novel engine family developed by tinyan. The built-in implementation in Tyranor Next is carried by Emberfall.
+_Avoid_: Emberfall standalone player, third-party runtime module
 
-**视觉小说引擎组（Framebuffer 引擎）**:
-Siglus 之外由 game_launcher 运行库承载的三个软件渲染引擎（RealLive、AVG32、UK2）的统称：引擎逐帧输出 RGBA 帧缓冲，宿主 `FramebufferGameActivity` 拷进 Bitmap 呈现并转发指针/键盘/文本输入；文本编码（NLS）按全局/单游戏设置。
-_Avoid_: 软渲染引擎、game_fb 引擎
+**Visual Novel Engine Group (视觉小说引擎组, Framebuffer engines)**:
+The collective name for the three software-rendering engines (RealLive, AVG32, UK2) carried by the game_launcher runtime library besides Siglus: the engine emits an RGBA framebuffer frame by frame, the host `FramebufferGameActivity` copies it into a Bitmap for presentation and forwards pointer/keyboard/text input; text encoding (NLS) follows the global/per-game setting.
+_Avoid_: software-rendering engine, game_fb engine
 
-**外置 APK 引擎模块（External Engine Module）**:
-以独立 Android 应用形式分发、由用户另行安装的引擎运行时，用于承载 Ren'Py、RPG Maker RGSS、Ruffle（SWF / Flash）与 MAGES. 等游戏，由固定包名与静态注册表管理，与动态发现的「第三方 APK 运行时模块」是两套体系。游戏由模块运行，主 App 管理扫描、安装状态、启动协议及 Android 11 及以上 Ren’Py 的游戏目录存档；Ren’Py 8.5.0 与 8.5.3 为分别可选的同包名版本，设备上一次只能安装其中一版。
-_Avoid_: 插件、引擎 DLC、第三方 APK 运行时模块（另一体系）
+**External Engine Module (外置 APK 引擎模块)**:
+An engine runtime distributed as a separate Android app and installed by the user separately, used to carry games such as Ren'Py, RPG Maker RGSS, Ruffle (SWF / Flash), and MAGES.; it is managed by fixed package names and a static registry, and is a different system from the dynamically discovered "third-party APK runtime module". The module runs the game, while the main app manages scanning, install state, the launch protocol, and, on Android 11 and above, the game-directory saves for Ren'Py; Ren'Py 8.5.0 and 8.5.3 are separately selectable versions with the same package name, and only one of them can be installed on a device at a time.
+_Avoid_: plugin, engine DLC, third-party APK runtime module (a different system)
 
-**MAGES. 引擎（EngineType.IMPACTO）**:
-MAGES.（前 5pb.）的视觉小说引擎（SC3 脚本，如 Memories Off 6、Chaos;Child、Robotics;Notes 等）；Tyranor 通过外置 Impacto 宿主 APK 承载其开源重新实现 impacto 来运行这类游戏。「impacto」是项目 / 宿主名，不是引擎名；`EngineType.IMPACTO` 等代码标识沿用项目名。
-_Avoid_: 把 Impacto 当作引擎名（界面、文档中的引擎名一律写 MAGES.）
+**MAGES. Engine (MAGES. 引擎, EngineType.IMPACTO)**:
+The visual novel engine of MAGES. (formerly 5pb.) (SC3 scripts, such as Memories Off 6, Chaos;Child, Robotics;Notes); Tyranor runs such games by carrying the open-source reimplementation impacto through the external Impacto host APK. "impacto" is the project / host name, not the engine name; code identifiers such as `EngineType.IMPACTO` follow the project name.
+_Avoid_: treating Impacto as the engine name (in the UI and docs the engine name is always written MAGES.)
 
-**MAGES. 语言变体（Language Variant）**:
-同一份 Windows／Steam 版《秋之回忆6》数据按文本语言（日文、简体、繁体）对应的三个启动 profile 之一，三者构成一个变体族。宿主按「profile + 目录」隔离存档，所以换变体等于换一份存档。
-_Avoid_: 语言包、语言补丁
+**MAGES. Language Variant (MAGES. 语言变体)**:
+One of the three launch profiles that the same Windows/Steam "Memories Off 6" data maps to by text language (Japanese, Simplified Chinese, Traditional Chinese); the three form one variant family. The host isolates saves by "profile + directory", so switching variants is equivalent to switching to a different save.
+_Avoid_: language pack, language patch
 
-**MAGES. 识别规则（Host Detection Rules）**:
-决定游戏目录对应哪个 MAGES. profile 的条目清单，由 MAGES. 宿主维护并提供给主 App；宿主不提供时主 App 用自己的内置目录表（来源与回退见 SPEC、ARCHITECTURE）。
-_Avoid_: 把内置目录表当作唯一来源
+**MAGES. Host Detection Rules (MAGES. 识别规则)**:
+The list of entries that decides which MAGES. profile a game directory corresponds to; it is maintained by the MAGES. host and provided to the main app; when the host does not provide it, the main app uses its own built-in directory table (sources and fallback in SPEC, ARCHITECTURE).
+_Avoid_: treating the built-in directory table as the only source
 
-**暂不支持的 MAGES. 游戏（Unsupported MAGES. Game）**:
-目录布局像 MAGES. 游戏、但没有任何 profile 全部命中的游戏库条目；照常入库，以识别规则指定的 profile 尝试运行，不代表能运行。
-_Avoid_: 未识别游戏、未知引擎游戏
+**Unsupported MAGES. Game (暂不支持的 MAGES. 游戏)**:
+A game library entry whose directory layout looks like a MAGES. game but that no profile matches completely; it enters the library as usual and a run is attempted with the profile specified by the detection rules, which does not mean it can run.
+_Avoid_: unrecognised game, unknown-engine game
 
-**第三方 APK 运行时模块（Third-party APK Runtime Module）**:
-用户自行安装、以 `com.tyranor.runtime.` 包名前缀并声明 `com.tyranor.runtime.action.LAUNCH` 的独立 APK，接收游戏文件夹路径自行运行游戏。主 App 负责发现、启用、扫描与交棒，并按模块可选声明提供单游戏配置及游戏目录内的统一存档管理。
-_Avoid_: 插件、外置引擎（指 JoiPlay 时）、外置 APK 引擎模块（指 JoiPlay 注册表体系时）
+**Third-party APK Runtime Module (第三方 APK 运行时模块)**:
+A standalone APK installed by the user that uses the `com.tyranor.runtime.` package-name prefix and declares `com.tyranor.runtime.action.LAUNCH`, receives a game folder path, and runs the game itself. The main app is responsible for discovery, enabling, scanning, and hand-off, and, per the module's optional declarations, provides per-game configuration and unified save management inside the game directory.
+_Avoid_: plugin, external engine (when meaning JoiPlay), external APK engine module (when meaning the JoiPlay registry system)
 
-**运行时模块绑定（Runtime Module Binding）**:
-`ScanGame.runtimeModulePackage` 记录的游戏与第三方 APK 运行时模块包名之间的关系；模块卸载或禁用后游戏降级为 `UNKNOWN`，但保留最后已知包名用于重扫合并与恢复，重装或启用后只能经重新扫描恢复。
-_Avoid_: 手动绑定、模块别名、externalModuleAlias
+**Runtime Module Binding (运行时模块绑定)**:
+The relationship recorded by `ScanGame.runtimeModulePackage` between a game and the package name of a third-party APK runtime module; after the module is uninstalled or disabled the game degrades to `UNKNOWN`, but the last known package name is preserved for rescan merge and recovery, and after a reinstall or enabling it can only be recovered through a rescan.
+_Avoid_: manual binding, module alias, externalModuleAlias
 
-**模块扫描描述（Runtime Module Scan Descriptor）**:
-第三方运行时模块在自己 `res/raw/tyranor_runtime.json` 中声明的 `extensions` / `markers`（及 `match`），是主 App 自动扫描该模块游戏的唯一特征来源；在允许模块匹配的目录中优先于内置识别，未命中再由内置规则补充。
-_Avoid_: 内置特征库、插件清单、手动绑定
+**Runtime Module Scan Descriptor (模块扫描描述)**:
+The `extensions` / `markers` (and `match`) that a third-party runtime module declares in its own `res/raw/tyranor_runtime.json`; this is the only source of traits from which the main app automatically scans that module's games, it takes precedence over built-in detection in directories that allow module matching, and on a miss the built-in rules supplement it.
+_Avoid_: built-in trait library, plugin manifest, manual binding
 
-**模块设置描述（Runtime Module Settings Descriptor）**:
-第三方 APK 运行时模块声明的单游戏设置项、类型、约束与默认值；用户覆盖值优先于模块默认值，不继承全局引擎配置。
-_Avoid_: 模块全局设置、JoiPlay settings
+**Runtime Module Settings Descriptor (模块设置描述)**:
+The per-game setting items, types, constraints, and defaults declared by a third-party APK runtime module; user overrides take precedence over module defaults and do not inherit the global engine configuration.
+_Avoid_: module global settings, JoiPlay settings
 
-**模块存档声明（Runtime Module Save Descriptor）**:
-第三方 APK 运行时模块声明的游戏目录内固定存档子目录，是该模块游戏接入统一文件存档管理的能力依据。它不代表搬迁存档或授权访问模块私有数据。
-_Avoid_: 全局存档目录、存档重定向
+**Runtime Module Save Descriptor (模块存档声明)**:
+The fixed save subdirectory inside the game directory declared by a third-party APK runtime module; it is the capability basis for that module's games to join the unified file-save management. It does not mean relocating saves or authorisation to access the module's private data.
+_Avoid_: global save directory, save redirection
 
-**模块文件导入声明（Runtime Module File Import Descriptor）**:
-第三方 APK 运行时模块声明的游戏目录内导入目标；用户选取文件并确认后，主 App 将文件新增或覆盖到该目标。它不是启动配置或存档声明。
+**Runtime Module File Import Descriptor (模块文件导入声明)**:
+The import target inside the game directory declared by a third-party APK runtime module; after the user picks a file and confirms, the main app adds the file to that target or overwrites it. It is not a launch configuration or a save declaration.
 
-**PC 游戏（手动添加）**:
-用户手动加入游戏库、经外置 Winlator 运行的 Windows 程序，不限定为已识别的视觉小说引擎家族。其运行参数属于 Winlator 设置域。
-_Avoid_: 未知引擎、Winlator 游戏
+**PC Game (PC 游戏, added manually)**:
+A Windows program the user adds to the game library manually and that runs through the external Winlator, not limited to recognised visual novel engine families. Its run parameters belong to the Winlator settings domain.
+_Avoid_: unknown engine, Winlator game
 
-**安卓游戏（手动添加）**:
-用户从已安装应用中手动加入游戏库的 Android 游戏记录，属于外部应用入口。
-_Avoid_: 应用快捷方式、外置模拟器游戏
+**Android Game (安卓游戏, added manually)**:
+An Android game record the user adds to the game library manually from installed apps; it belongs to the external app entry.
+_Avoid_: app shortcut, external emulator game
 
-**外置模拟器跳转（External Emulator Jump）**:
-由用户另行安装的独立模拟器或兼容运行环境承接游戏的启动方式，包括 PPSSPP、Eden 与 Winlator。
-_Avoid_: 外置模块（指 JoiPlay 外置 APK 引擎模块时）、第三方 APK 运行时模块、内置引擎
+**External Emulator Jump (外置模拟器跳转)**:
+A launch mode in which a standalone emulator or compatible runtime environment installed separately by the user carries the game, including PPSSPP, Eden, and Winlator.
+_Avoid_: external module (when meaning the JoiPlay external APK engine module), third-party APK runtime module, built-in engine
 
-**引擎网页壳（Tyranor Web 运行环境）**:
-内置 Web 运行时，承载 TyranoBuilder、WebOther、VN、RPG Maker MV/MZ 等网页形态游戏；各引擎共用同一颗网页壳版本（Tyranor-2.3.4，为原逆向 app 内置）。
-_Avoid_: Chrome、NW.js 环境
+**Engine Web Shell (引擎网页壳, Tyranor Web runtime)**:
+The built-in Web runtime, carrying web-form games such as TyranoBuilder, WebOther, VN, and RPG Maker MV/MZ; all these engines share one web shell version (Tyranor-2.3.4, shipped inside the original reverse-engineered app).
+_Avoid_: Chrome, NW.js environment
 
 **TynMV / TynMZ**:
-RPG Maker MV / MZ 在 TyranorNext 中新引入的引擎版本代号（TynMV-0.1/0.2、TynMZ-0.1），区别于原逆向内置的网页壳版本。引擎页弹窗中重实现系列以「TyranorNext-0.1/0.2」合并显示，引擎设置下拉则以 Tyn 命名逐项列出。
-_Avoid_: v0/v1/v2（旧编号）
+The engine version code names newly introduced in TyranorNext for RPG Maker MV / MZ (TynMV-0.1/0.2, TynMZ-0.1), distinct from the web shell version built into the original reverse-engineered app. In the engine page popup the reimplementation series is shown merged as "TyranorNext-0.1/0.2", while the engine settings dropdown lists them one by one under the Tyn names.
+_Avoid_: v0/v1/v2 (old numbering)
 
-**引擎内核（Kernel）**:
-同一引擎家族下的可替换底层运行时（KiriKiri 家族：Kirikiroid2 与 krkrsdl3），可在引擎设置中选择。
-_Avoid_: 渲染器、后端
+**Engine Kernel (引擎内核, Kernel)**:
+The replaceable underlying runtime within the same engine family (the KiriKiri family: Kirikiroid2 and krkrsdl3), selectable in the engine settings.
+_Avoid_: renderer, backend
 
-**SDL2 共享运行库（libSDL2x / app32）**:
-System35 与 System4 共用的 SDL2 2.32.10 原生库（`libSDL2x.so`）与重命名 Java 层（`org.libsdl.app32`），与 ONS 的 SDL2 2.26.3（`libSDL2.so` / `org.libsdl.app`）并存、互不替代。
-_Avoid_: SDL 补丁版、第二套 SDL
+**Shared SDL2 Runtime Library (SDL2 共享运行库, libSDL2x / app32)**:
+The SDL2 2.32.10 native library (`libSDL2x.so`) shared by System35 and System4 and its renamed Java layer (`org.libsdl.app32`), coexisting with, and not replacing, the ONS SDL2 2.26.3 (`libSDL2.so` / `org.libsdl.app`).
+_Avoid_: patched SDL, a second SDL
 
-**补丁 overlay（Patch Overlay）**:
-启动 KiriKiri 游戏时为兼容 Steam 插件等场景生成的虚拟 `patch.tjs` overlay 目录；行为由「自动/强制/关闭」模式控制。
-_Avoid_: 补丁、Hook
+**Patch Overlay (补丁 overlay)**:
+The virtual `patch.tjs` overlay directory generated when launching a KiriKiri game to support scenarios such as Steam plugins; the behaviour is controlled by the "Auto / Force / Off" (自动/强制/关闭) mode.
+_Avoid_: patch, Hook
 
-**autopatch 策略**:
-Artemis 启动前对必要文件（system.ini、list_windows、movie 等）进行幂等修补的决策策略：「启动时询问 / 自动 / 关闭」，由共享确认弹窗承载；**默认关闭**（`ART_PATCH_DEFAULT`，避免无弹窗路径下等价于自动补丁）。
-_Avoid_: 自动补丁、提问开关
+**Autopatch Policy (autopatch 策略)**:
+The decision policy for idempotently patching the necessary files (system.ini, list_windows, movie, etc.) before Artemis launches: "Ask on launch / Auto / Off" (启动时询问/自动/关闭), carried by the shared confirmation dialog; **off by default** (`ART_PATCH_DEFAULT`, so that paths with no dialog do not become equivalent to automatic patching).
+_Avoid_: automatic patch, ask toggle
 
-**标题回写（Title Feedback）**:
-引擎宿主在引擎进程内解析游戏标题并写入共享 prefs（`<engine>_title.<pathHash>`），主 App 在库加载时条件导入为游戏标题；仅当标题仍等于启动前登记的目录名（未被用户改名）时覆盖；Siglus 与 System35 均使用该协议；System4 不使用该协议，标题在扫描期解析 ini 的 `GameName`。
-_Avoid_: 自动改名、元数据抓取
+**Title Feedback (标题回写)**:
+The engine host parses the game title inside the engine process and writes it to the shared prefs (`<engine>_title.<pathHash>`), and the main app conditionally imports it as the game title when the library loads; it overwrites only when the title still equals the directory name registered before launch (the user has not renamed it); both Siglus and System35 use this protocol; System4 does not use it, and its title is parsed from the ini `GameName` during scanning.
+_Avoid_: automatic renaming, metadata scraping
 
-**画质滤镜链**:
-各引擎共用的画质处理装配方式，由用户按顺序组合修复、锐化与放大滤镜，并可移除单个滤镜或配置其参数；实际执行能力取决于所选内核的帧输出入口，单游戏自定义链在切换跟随全局时保留。
-_Avoid_: Anime4K 模式（指整条链时）、固定超分预设
+**Quality Filter Chain (画质滤镜链)**:
+The quality-processing assembly method shared by the engines, in which the user combines repair, sharpening, and upscaling filters in order and can remove an individual filter or configure its parameters; the actual execution capability depends on the selected kernel's frame output entry point, and a per-game custom chain is preserved when switching back to follow global.
+_Avoid_: Anime4K mode (when meaning the whole chain), fixed upscale preset
 
-**宿主脏帧静态复用（Host Dirty-Frame Static Reuse）**:
-画质滤镜链的静态帧输出复用策略：当宿主按其已登记的脏帧判定边界判定画面内容未发生变化、渲染几何与绑定参数不变且未达有界连续复用上限（60 帧）时，直接复用上一帧滤镜输出结果。
-_Avoid_: GPU 探针跳过、异步 1 帧滞后缓存
+**Host Dirty-Frame Static Reuse (宿主脏帧静态复用)**:
+The static-frame output reuse strategy of the quality filter chain: when the host, by its registered dirty-frame decision boundary, determines that the picture content has not changed, the render geometry and binding parameters are unchanged, and the bounded consecutive-reuse limit (60 frames) has not been reached, it directly reuses the previous frame's filter output.
+_Avoid_: GPU probe skip, async one-frame lag cache
 
-**CNN 执行管线（CNN execution pipeline）**:
-`com.core.gl` 内以核心执行器、无状态变换器、规划层与宿主桥接组成的多 Pass 卷积与可分离重采样统一执行架构；特指该执行器架构，不泛指任何超分模型或算法家族。
-_Avoid_: CNN 管线、超分管线（指该执行器时）、Anime4K 管线
+**CNN Execution Pipeline (CNN 执行管线)**:
+The unified execution architecture of multi-pass convolution and separable resampling inside `com.core.gl`, composed of a core executor, stateless transformers, a planning layer, and a host bridge; it refers specifically to that executor architecture, not to any upscaling model or algorithm family in general.
+_Avoid_: CNN pipeline, upscale pipeline (when meaning that executor), Anime4K pipeline
 
-**原始帧滤镜桥接（Raw Frame Filter Bridge）**:
-通过拦截宿主原生绘制、把游戏原始帧纹理租借给共用滤镜链执行滤镜处理的宿主接入路线（当前用于 Kirikiroid2 1.3.4/1.3.9 等原生纹理桥接）。
-_Avoid_: 纹理替换
+**Raw Frame Filter Bridge (原始帧滤镜桥接)**:
+The host integration route that intercepts the host's native drawing and lends the game's raw frame texture to the shared filter chain for filter processing (currently used for native texture bridging such as Kirikiroid2 1.3.4/1.3.9).
+_Avoid_: texture replacement
 
-**滤镜预设分类**:
-将可装配的滤镜按算法家族分组，带预设的家族提供二级选择，单滤镜直接添加；滤镜链保存具体预设或自定义参数，以及顺序。
-_Avoid_: 滤镜组（指单个算法分类时）、分类节点
+**Filter Preset Categories (滤镜预设分类)**:
+Groups the assemblable filters by algorithm family; families with presets offer a second-level choice, while a single filter is added directly; the filter chain stores the concrete preset or custom parameters, as well as the order.
+_Avoid_: filter group (when meaning a single algorithm category), category node
 
-**滤镜贡献**:
-一项可独立加入或移除的滤镜能力，包含具体预设、用户可调参数和展示标识；共享滤镜链按照已提供的贡献装配。
-_Avoid_: 注册枚举、模型规模（指整个贡献时）
+**Filter Contribution (滤镜贡献)**:
+A filter capability that can be added or removed independently, containing the concrete preset, user-adjustable parameters, and a display marker; the shared filter chain is assembled from the contributions already provided.
+_Avoid_: registered enum, model scale (when meaning the whole contribution)
 
-**纹理行序**:
-滤镜描述符声明的逻辑坐标行方向（顶左或底左）；共享执行器按描述符的 `topLeftCoordinates` 与宿主物理行序的差异适配采样与相位，完整契约见 `docs/graphics-filter-coordinates.md`。
-_Avoid_: Y 翻转（指整个适配契约时）、图像上下颠倒
+**Texture Row Order (纹理行序)**:
+The logical coordinate row direction (top-left or bottom-left) declared by a filter descriptor; the shared executor adapts sampling and phase to the difference between the descriptor's `topLeftCoordinates` and the host's physical row order, and the full contract is in `docs/graphics-filter-coordinates.md`.
+_Avoid_: Y flip (when meaning the whole adaptation contract), upside-down image
 
-**游戏原始帧**:
-游戏舞台合成后、按显示区域缩放前的画面，包含当时已合成的文本和界面；获取不到可信尺寸时，不将屏幕帧标为原始帧。
-_Avoid_: 屏幕截图、显示分辨率（指原始输入时）
+**Game Raw Frame (游戏原始帧)**:
+The picture after the game stage is composited but before it is scaled to the display area, including the text and UI composited at that time; when no trustworthy size can be obtained, the screen frame is not marked as a raw frame.
+_Avoid_: screenshot, display resolution (when meaning the raw input)
 
-**尺寸限制舞台输出**:
-以游戏逻辑像素尺度输出完整合成画面，再由显示层执行滤镜链并适配屏幕的接入方式；保留舞台外叠加内容时可包含画布留白，滤镜输入尺寸以实际处理画布为准。尺寸可信前的屏幕帧不计为游戏原始帧。
-_Avoid_: 降采样截图、仅修改监测分辨率
+**Size-Limited Stage Output (尺寸限制舞台输出)**:
+An integration approach that outputs the complete composited picture at the game's logical pixel scale and then lets the display layer run the filter chain and fit the screen; when content overlaid outside the stage is preserved it may include canvas padding, and the filter input size is the canvas actually processed. Screen frames from before the size is trustworthy do not count as game raw frames.
+_Avoid_: downsampled screenshot, only changing the monitored resolution
 
-**等比放大目标**:
-按照输入帧比例、在当前屏幕表面范围内容纳的最大处理输出尺寸；适应模式直接使用该尺寸；固定原生倍率的滤镜可由显示层另行缩放。
-_Avoid_: 固定两倍、分别拉伸宽高
+**Proportional Upscale Target (等比放大目标)**:
+The largest processed output size that fits within the current screen surface while keeping the input frame's proportions; the fit mode uses that size directly, while filters at a fixed native scale may be scaled again by the display layer.
+_Avoid_: fixed double, stretching width and height separately
 
-**Artemis 画质增强**:
-在受支持的 Artemis 内核已合成的完整舞台帧上执行画质滤镜链的能力；输入包含当时已合成的文本和界面，支持范围按内核版本区分。
-_Avoid_: CNN 超分、素材替换
+**Artemis Quality Enhancement (Artemis 画质增强)**:
+The ability to run the quality filter chain on the complete composited stage frame of a supported Artemis kernel; the input includes the text and UI composited at that time, and the supported scope varies by kernel version.
+_Avoid_: CNN upscale, asset replacement
 
-**Siglus 画质增强**:
-在 Siglus 已合成、尚未按屏幕缩放的完整舞台帧上执行共用画质滤镜链的能力；输入包含文本和界面，舞台尺寸与素材分辨率分别理解。
-_Avoid_: 素材超分、引擎替换
+**Siglus Quality Enhancement (Siglus 画质增强)**:
+The ability to run the shared quality filter chain on the complete stage frame that Siglus has composited but not yet scaled to the screen; the input includes text and UI, and the stage size and the asset resolution are understood separately.
+_Avoid_: asset upscale, engine replacement
 
-**画质性能监测**:
-显示滤镜输入、实际处理输出和显示区域尺寸，以及显示帧率和可用的处理耗时；仅在当前内核支持且滤镜链启用时可选。
-_Avoid_: 配置分辨率、引擎循环帧率
+**Quality Performance Monitoring (画质性能监测)**:
+Shows the filter input, the actual processed output, and the display area sizes, plus the display frame rate and the available processing time; it is selectable only when the current kernel supports it and the filter chain is enabled.
+_Avoid_: configured resolution, engine loop frame rate
 
 
-## 游戏库
+## Game Library
 
-**书架**:
-游戏页的第四种卡片风格，以单排搁板展示游戏库；轻点正中的游戏盒打开书，长按进入藏书阁。
-_Avoid_: 游戏盒风格（设置项名为「书架」）
+**Bookshelf (书架)**:
+The fourth card style on the games page, presenting the game library on a single shelf row; tapping the centre game box opens the book, and a long press enters the collection room.
+_Avoid_: game box style (the setting item is named "Bookshelf" (书架))
 
-**游戏盒**:
-书架搁板上的一盒游戏卡片，正面为封面，侧转时可见书脊；不是一档独立的卡片风格。
+**Game Box (游戏盒)**:
+A game card box on a bookshelf plank, with the cover on the front and a spine visible when turned sideways; it is not a separate card style.
 
-**翻开的书**:
-轻点正中游戏盒后出现的游戏操作界面。与游戏操作抽屉共享操作定义，支持在书内翻页呈现后续操作。
+**Opened Book (翻开的书)**:
+The game action screen that appears after tapping the centre game box. It shares the action definitions with the game action drawer and supports paging inside the book to present subsequent actions.
 
-**藏书阁**:
-书架的多层柜视图，提供书脊立排和封面陈列；可在其中搜索、筛选和排序游戏，再选一本回到书架。
+**Collection Room (藏书阁)**:
+The multi-tier cabinet view of the bookshelf, offering standing spine rows and cover display; you can search, filter, and sort games there, then pick one to return to the bookshelf.
 
-**游戏扫描（EngineScanner）**:
-对授权目录遍历并判定引擎类型、生成扫描候选（ScanGame）的过程；结果落库为游戏库。
-_Avoid_: 导入、索引
+**Game Scan (游戏扫描, EngineScanner)**:
+The process of traversing an authorised directory, deciding the engine type, and producing scan candidates (ScanGame); the result is persisted as the game library.
+_Avoid_: import, indexing
 
-**扫描候选（ScanGame）**:
-一次扫描/加载产出的单条游戏记录：标题、目录 URI 或入口文件 URI、引擎、启动目标，以及封面/元数据/外置模块别名/第三方运行时模块包名等附属字段。
-_Avoid_: 游戏条目、GameItem
+**Scan Candidate (扫描候选, ScanGame)**:
+A single game record produced by one scan/load: title, directory URI or entry file URI, engine, launch target, and auxiliary fields such as cover/metadata/external module alias/third-party runtime module package name.
+_Avoid_: game entry, GameItem
 
-**启动目标（launchTarget）**:
-按引擎语义解释的启动载荷：自动探测的文件路径 / ROM 文件名 / 外置模块入口文件名（如 SWF）/ 手动添加 PC 的目录哨兵 / 手动添加安卓游戏的包名；适用时可由单游戏设置的「启动文件」（launchFile）覆盖。
-_Avoid_: 入口文件（与 launchFile 混淆时）
+**Launch Target (启动目标, launchTarget)**:
+The launch payload interpreted by engine semantics: the automatically detected file path / ROM file name / external module entry file name (e.g. SWF) / the directory sentinel of a manually added PC game / the package name of a manually added Android game; where applicable it can be overridden by the per-game setting "Launch file" (启动文件) (launchFile).
+_Avoid_: entry file (when confused with launchFile)
 
-**外置模块别名（externalModuleAlias）**:
-JoiPlay 外置 APK 引擎模块体系中，同一引擎下不同子运行时或外置模块记录保存的内部标识（如 `internal.rpgmxp`、Ruffle 的 `internal.flash`）：RPG Maker 用它选择子运行时；Ren'Py 改由单游戏版本设置决定，Ruffle 主要作为扫描标记。它不承载第三方 APK 运行时模块的包名（后者见「运行时模块绑定」）。
-_Avoid_: 模块 ID、运行时模块绑定
+**External Module Alias (外置模块别名, externalModuleAlias)**:
+In the JoiPlay external APK engine module system, the internal identifier saved by records of different sub-runtimes or external modules under the same engine (such as `internal.rpgmxp`, Ruffle's `internal.flash`): RPG Maker uses it to choose the sub-runtime; Ren'Py now decides by the per-game version setting, and Ruffle mainly uses it as a scan marker. It does not carry the package name of a third-party APK runtime module (for the latter see "Runtime Module Binding" (运行时模块绑定)).
+_Avoid_: module ID, runtime module binding
 
-**文件型外置入口（launchEntryIsFile）**:
-外置模块游戏记录指向单个入口文件而非目录的启动形态（当前为 Ruffle SWF）：扫描以入口文件 URI 为记录身份，启动前解析其父目录，再以 `folder` + `execFile` 交给模块。
-_Avoid_: 单文件游戏（与手动添加的单文件记录混淆时）、目录型外置入口
+**File-Type External Entry (文件型外置入口, launchEntryIsFile)**:
+The launch form in which an external module game record points to a single entry file rather than a directory (currently Ruffle SWF): scanning uses the entry file URI as the record identity, resolves its parent directory before launch, and then hands it to the module as `folder` + `execFile`.
+_Avoid_: single-file game (when confused with a manually added single-file record), directory-type external entry
 
-**最近游戏 / 快捷启动**:
-游戏库默认首页的两类聚合：最近打开按打开时间倒序排列，快捷启动是用户固定至首页的最多三款游戏。平板布局上排的最近游戏封面靠近首位时逐渐放大，下排并列三个快捷启动卡位。
-_Avoid_: 历史、收藏
+**Recent Games / Quick Launch (最近游戏 / 快捷启动)**:
+The two aggregations on the game library's default home page: recently opened is sorted by open time in reverse order, and quick launch is the at most three games the user pins to the home page. On the tablet layout the recent game covers in the upper row grow gradually as they approach the first position, and the lower row holds three quick launch card slots side by side.
+_Avoid_: history, favourites
 
-**排序键（GameSortKeys）**:
-游戏标题排序的双路径共用实现：小写化标题键 + 可选的【】/[]标签键；Room 预计算列与 UI 内存排序共用保证结果一致。
-_Avoid_: 排序方式（与 GAME_SORT_* 枚举混用）
+**Sort Key (排序键, GameSortKeys)**:
+The implementation shared by the two title-sorting paths: a lowercased title key plus an optional 【】/[] tag key; the Room precomputed column and the UI in-memory sort share it so that results stay consistent.
+_Avoid_: sort mode (when mixed up with the GAME_SORT_* enums)
 
-**已删清理（cleanupDeletedGame）**:
-扫描后对磁盘上已不存在的游戏库记录执行移除的清理动作。
-_Avoid_: 删除、清理
+**Deleted Cleanup (已删清理, cleanupDeletedGame)**:
+The cleanup action that removes game library records no longer present on disk after a scan.
+_Avoid_: delete, cleanup
 
-**游戏库门面（GameLibraryFacade）**:
-从 EngineScanner 拆出的游戏库集成门面：持有游戏/最近/快捷/扫描根的内存缓存与修订号，提供同步「缓存先行、落库排队」写；EngineScanner 只保留扫描与引擎识别。
-_Avoid_: Scanner 缓存、图库仓库（Repository 指落库层）
+**Game Library Facade (游戏库门面, GameLibraryFacade)**:
+The game library integration facade split out of EngineScanner: it holds the in-memory caches and revision numbers of games/recent/quick/scan roots and provides synchronous "cache first, persistence queued" writes; EngineScanner keeps only scanning and engine detection.
+_Avoid_: Scanner cache, library repository (Repository means the persistence layer)
 
-**快速入门（Quick Start）**:
-面向首次使用者的功能入门引导，帮助用户熟悉应用的主要界面与功能入口。
-_Avoid_: 欢迎页、演示页（快速入门不创建独立页面）
+**Quick Start (快速入门)**:
+The feature onboarding guide for first-time users, helping them get familiar with the app's main screens and feature entries.
+_Avoid_: welcome page, demo page (Quick Start does not create a separate page)
 
-**教练层（Onboarding Coach）**:
-叠加在真实主界面上的首次使用引导层，由当前页面的真实控件锚点、聚焦遮罩、连接线和提示气泡组成；它不替代主导航页面，完成或跳过时只移除覆盖层并保留主界面状态。
-_Avoid_: 引导页、教程页面（教练层随主界面导航切换）
+**Onboarding Coach (教练层)**:
+The first-use guide layer overlaid on the real main screen, made up of anchors on the current page's real controls, a focus overlay, connector lines, and a tooltip bubble; it does not replace the main navigation pages, and on completion or skip it only removes the overlay and preserves the main screen state.
+_Avoid_: guide page, tutorial page (the coach layer switches with main screen navigation)
 
-## 隐私与安全
+## Privacy and Security
 
-**应用锁（App Lock）**:
-进程级启动器锁：应用退后台或熄屏后按解锁延迟档计时，回前台先绘制图案解锁；冷启动一律要求解锁。仅覆盖主界面与二级页，引擎宿主进程与游戏运行画面不在范围。
-_Avoid_: 应用密码、启动密码（应用锁是图案 + 可选设备凭据）
+**App Lock (应用锁)**:
+A process-level launcher lock: after the app goes to the background or the screen turns off, a timer runs by the unlock-delay tier, and returning to the foreground first draws the pattern to unlock; a cold start always requires unlocking. It covers only the main screen and secondary pages, not the engine host process or the running game picture.
+_Avoid_: app password, launch password (App Lock is a pattern plus an optional device credential)
 
-**安全屏幕（Secure Screen）**:
-窗口级截图防护（FLAG_SECURE）：主界面、二级页与所有独立窗口在开关开启或应用锁生效时同步设置，最近任务快照与系统截屏由系统置空。
-_Avoid_: 防截屏开关（设置页文案可称「安全屏幕」）
+**Secure Screen (安全屏幕)**:
+Window-level screenshot protection (FLAG_SECURE): the main screen, secondary pages, and all standalone windows set it together when the switch is on or App Lock is active, and the system blanks recent-task snapshots and system screenshots.
+_Avoid_: screenshot-blocking switch (the settings page copy may say "Secure screen" (安全屏幕))
 
-**图案凭据（Pattern Credential）**:
-应用锁的解锁凭据：用户绘制的 3×3 点序按**实际按下顺序**加盐哈希（不做形状归一化，跳点 / 回扫变体是不同凭据），盐与哈希经 Keystore AES/GCM 加密存于独立 prefs；凭据不存在 / 可读取 / 存在但读取失败三态区分处理。
-_Avoid_: 密码哈希、应用锁密码
+**Pattern Credential (图案凭据)**:
+The unlock credential of App Lock: the 3×3 point sequence the user draws is salted and hashed in **actual press order** (no shape normalisation, so skipped-point / back-sweep variants are different credentials), and the salt and hash are stored encrypted with Keystore AES/GCM in a separate prefs; the three states absent / readable / present but unreadable are handled distinctly.
+_Avoid_: password hash, app lock password
 
-**解锁门（Privacy Lock Gate）**:
-应用锁生效时盖在启动器页面上的进程内覆盖层（不是导航页，无顶栏），承载图案盘、设备凭据快捷解锁与凭据不可读时的恢复入口；锁定期间页面停止绘制并退出无障碍树。
-_Avoid_: 锁屏页、解锁页面
+**Privacy Lock Gate (解锁门)**:
+The in-process overlay covering the launcher pages while App Lock is active (not a navigation page, no top bar), carrying the pattern pad, quick unlock with the device credential, and the recovery entry for when the credential is unreadable; during the locked period the page stops drawing and leaves the accessibility tree.
+_Avoid_: lock screen page, unlock page
 
-**自定义背景图（Custom Background Image）**:
-应用设置中选择的本地图片，铺在外观风格自带背景之上、主题色粒子之下；由进程级缓存持有，按屏幕长边与进程堆比例预算采样解码，并处理 EXIF 方向。
-_Avoid_: 壁纸、主题背景
+**Custom Background Image (自定义背景图)**:
+The local image selected in the app settings, laid above the appearance style's own background and below the theme colour particles; it is held by a process-level cache, decoded with sampling budgeted by the screen's long edge and the process heap ratio, and handles EXIF orientation.
+_Avoid_: wallpaper, theme background
 
-## 设置体系
+## Settings System
 
-**应用/引擎/单游戏三级设置**:
-设置按作用域分三层：应用设置（AppSettingsStore，全局）、引擎设置（EngineSettingsStore，按引擎家族）、单游戏设置（PerGameSettingsStore，按游戏覆盖）；启动时单游戏覆盖先于全局生效。
-_Avoid_: 设置优先级、全局设置
+**App / Engine / Per-Game Three-Level Settings (应用/引擎/单游戏三级设置)**:
+Settings are split into three scopes: app settings (AppSettingsStore, global), engine settings (EngineSettingsStore, per engine family), and per-game settings (PerGameSettingsStore, overriding per game); at launch the per-game override takes effect before the global value.
+_Avoid_: settings priority, global settings
 
-**生效设置解析（EngineSettingsResolver / EffectiveEngineSettings）**:
-三级设置的统一解析入口：Resolver 从两个 Store 读取全局与单游戏覆盖，纯函数层 EffectiveEngineSettings 做白名单/内核回退等合并规则，启动与存档只消费 ResolvedEngineSettings 结果。
-_Avoid_: 设置合并、覆盖层
+**Effective Settings Resolution (生效设置解析, EngineSettingsResolver / EffectiveEngineSettings)**:
+The single resolution entry for the three-level settings: the Resolver reads the global and per-game overrides from the two Stores, the pure-function layer EffectiveEngineSettings applies the merge rules such as whitelists and kernel fallback, and launch and saves consume only the ResolvedEngineSettings result.
+_Avoid_: settings merge, overlay layer
 
-**引擎设置种类（EngineSettingsKind）**:
-引擎全局设置的分类（KRKR / ONS / ARTEMIS / RPG_MAKER / TYRANO / RENPY / RUFFLE / SIGLUS / FRAMEBUFFER / FVP / XSYS35 / XSYS4 / ETHORNELL / CMVS / PPSSPP / WINLATOR），各自提供该引擎族专属参数项；入口为引擎页条目弹窗底部的「全局引擎设置」长按钮，不再有独立的引擎设置入口页。
-_Avoid_: 引擎设置 Tab
+**Engine Settings Kind (引擎设置种类, EngineSettingsKind)**:
+The categories of engine global settings (KRKR / ONS / ARTEMIS / RPG_MAKER / TYRANO / RENPY / RUFFLE / SIGLUS / FRAMEBUFFER / FVP / XSYS35 / XSYS4 / ETHORNELL / CMVS / PPSSPP / WINLATOR), each providing parameter items specific to that engine family; the entry is the long "Global engine settings" (全局引擎设置) button at the bottom of the engine page entry popup, and there is no longer a separate engine settings entry page.
+_Avoid_: engine settings tab
 
-**运行模式（Winlator Run Mode）**:
-单游戏 Winlator 设置的三态取值：「跟随全局」（默认，直接用全局参数）、「跟随容器」（以全局为基线，清空六个图形/运行参数、固定不写回容器，容器 ID/名称先继承再覆盖）、「自定义」（按填写的参数覆盖）。模式键为 `winlator_mode`；旧记录按 1.61 的 `null / "" / 值` 语义推断后即以保存值为准（空串 = 显式不下发，与「未覆盖」不同）；切换模式保存不会删除另一种模式的已填值。参数行里的「按容器配置」是单项空值语义，不是运行模式。
-_Avoid_: 全局/容器/自定义三档（易与外观档位混淆）、跟随容器配置（参数级文案）
+**Run Mode (运行模式, Winlator Run Mode)**:
+The three-state value of the per-game Winlator settings: "Follow global" (跟随全局) (default, uses the global parameters directly), "Follow container" (跟随容器) (uses global as the baseline, clears the six graphics/run parameters, never writes back to the container, and inherits then overrides the container ID/name), and "Custom" (自定义) (overrides with the entered parameters). The mode key is `winlator_mode`; old records are inferred by the 1.61 `null / "" / value` semantics and the saved value then governs (empty string = explicitly not dispatched, different from "not overridden"); saving a mode switch does not delete the values filled in for the other mode. "Use container config" (按容器配置) in a parameter row is a single-item empty-value semantic, not a run mode.
+_Avoid_: global/container/custom tiers (easily confused with appearance tiers), follow container configuration (parameter-level copy)
 
-**导航样式（Nav Style）**:
-底部导航栏当前可选三档：「经典 MD」（原「默认」，Material3 导航栏；复古玻璃下为悬浮圆角玻璃条）、「液态玻璃 · 经典」（磨砂玻璃栏，三个外观主题的默认样式；无选中胶囊，图标下方显示文字，选中图标沿用经典 MD 的自下而上填充变色；栏宽与透镜档一致，圆角跟随应用圆角设置）、「液态玻璃 · 透镜」（折射透镜，需显式选择）；未手动选择时，默认、复古玻璃与白雾玻璃统一使用液态玻璃 · 经典。手动选择优先于外观风格，切换外观不覆盖选择；平板/大窗口的侧边形态见「平板侧栏」。
-_Avoid_: 底部栏外观、主题、默认导航（已更名为「经典 MD」）
+**Nav Style (导航样式)**:
+The bottom navigation bar currently offers three tiers: "Classic MD" (formerly "Default" (formerly "Default"), a Material3 navigation bar; under retro glass it is a floating rounded glass bar), "Liquid glass · Classic" (a frosted glass bar, the default style of the three appearance themes; no selected pill, the label shows below the icon, and the selected icon keeps the classic MD bottom-up fill color change; the bar width matches the lens tier and the corner radius follows the app corner radius setting), and "Liquid glass · Lens" (a refracting lens, which must be selected explicitly); when nothing is chosen manually, default, retro glass, and white mist glass all use Liquid glass · Classic. Manual selection takes precedence over the appearance style, and switching appearance does not overwrite the selection; for the side form on tablets/large windows see "Side rail".
+_Avoid_: bottom bar appearance, theme, default navigation (renamed to "Classic MD" (经典 MD))
 
-**外观风格（Appearance Style）**:
-应用设置页显示为「外观主题」；视觉风格选择：「默认」、「复古玻璃」（原「玻璃」）、「白雾玻璃」三档；复古玻璃使用深色背景、半透明毛玻璃容器与 0.5dp 描边；白雾玻璃使用模糊图片底图、70% 白纱亮面条目与深色正文；两者都禁用外观模式（色调轮盘可用），以 `AppThemeColors.appearanceStyle` / `isGlass` / `isMilkGlass` 为唯一事实源。
-_Avoid_: 玻璃主题、Theme（与导航样式/外观模式混用）
+**Appearance Style (外观风格)**:
+Shown in the app settings page as "Appearance theme"; the visual style choice has three tiers: "Default" (default), "Retro glass" (formerly "Glass" (glass)), and "White mist glass" (white mist glass); retro glass uses a dark background, translucent frosted glass containers, and a 0.5dp stroke; white mist glass uses a blurred image base, 70% white-silk bright list items, and dark body text; both disable Appearance mode (the hue wheel remains available), with `AppThemeColors.appearanceStyle` / `isGlass` / `isMilkGlass` as the single source of truth.
+_Avoid_: glass theme, Theme (when mixed up with nav style/appearance mode)
 
-**复古玻璃（Retro Glass）**:
-外观风格第二档（持久化值仍为 `glass`，显示名由「玻璃」更名）：黑灰三档竖向渐变 + 白色顶部光晕 + 主题色对角环境光；卡片为 80% 深色玻璃膜。
-_Avoid_: 玻璃（单独出现时指本档）
+**Retro Glass (复古玻璃)**:
+The second tier of the appearance style (the persisted value is still `glass`, and the display name was renamed from "Glass" (玻璃)): a three-stop vertical black-grey gradient + a white top glow + a theme-colour diagonal ambient light; cards are an 80% dark glass film.
+_Avoid_: glass (when appearing alone it means this tier)
 
-**白雾玻璃（White Mist Glass）**:
-外观风格第三档（显示名由「乳白玻璃」更名；持久化值仍为 `milk_glass`，内部 `MILK_GLASS` / `MilkSurface` 等标识保留以避免数据迁移）：运行期 64dp 高斯模糊的图片底图 + 38% 压暗 + 主题色环境光；默认液态玻璃 · 经典底栏用亮玻璃 + 主题色轻染；页面条目为 70% 白纱（`MilkSurface`，目标 L≈211），条目正文为深色（`TextColor`），页面顶栏/空态用近白（`PageTextColor`）；弹窗/抽屉面板用同一张页面底图 + 50% 白纱（`MilkGlassPanelBackground`），条目用 `DialogItemSurface`（`MilkItemOnPanel` 45% 白纱，叠加后约 L215，与页面条目同亮度）；不使用 0.5dp 玻璃描边或投影，圆角仍取统一应用圆角。
-_Avoid_: 乳白玻璃（旧显示名）、Milk glass（旧英文名）
+**White Mist Glass (白雾玻璃)**:
+The third tier of the appearance style (the display name was renamed from "Milk white glass" (乳白玻璃); the persisted value is still `milk_glass`, and internal identifiers such as `MILK_GLASS` / `MilkSurface` are preserved to avoid data migration): a runtime 64dp Gaussian-blurred image base + 38% darkening + a theme-colour ambient light; the default Liquid glass · Classic bottom bar uses bright glass with a light theme tint; page items are 70% white silk (`MilkSurface`, target L≈211), item body text is dark (`TextColor`), and the page top bar/empty state use near-white (`PageTextColor`); popup/drawer panels use the same page base image + 50% white silk (`MilkGlassPanelBackground`), and their items use `DialogItemSurface` (`MilkItemOnPanel` 45% white silk, about L215 after compositing, the same brightness as page items); no 0.5dp glass stroke or shadow is used, and the corner radius still takes the unified app corner radius.
+_Avoid_: milk white glass (old display name), Milk glass (old English name)
 
-**工具页（Tools Page）**:
-主导航中的一级页面，集中提供 Kirikiroid2 原生界面、解包/封包、WebDAV 存档同步、输入与手柄、引擎模块管理及隐私管理设置入口。
-_Avoid_: 妙妙工具侧边栏、工具抽屉
+**Tools Page (工具页)**:
+A top-level page in the main navigation, gathering the Kirikiroid2 native interface, unpack/repack, WebDAV save sync, input and gamepad, engine module management, and privacy management settings entries.
+_Avoid_: magic tools side rail, tools drawer
 
-**平板侧栏（Side Rail）**:
-平板或大窗口下主导航的侧边形态，占独立布局宽度，通过应用设置「平板侧边栏」控制，默认开启。栏体贴边纵向延伸，导航项垂直居中，朝向内容区的两角跟随应用圆角，材质随外观风格变化。
-_Avoid_: 导航抽屉（NavigationDrawer）、侧边栏（与抽屉混淆时）
+**Side Rail (平板侧栏)**:
+The side form of the main navigation on tablets or large windows, occupying its own layout width, controlled by the app setting "Tablet side rail" (平板侧边栏) and enabled by default. The rail extends vertically flush with the edge, the navigation items are vertically centred, the two corners facing the content area follow the app corner radius, and the material changes with the appearance style.
+_Avoid_: navigation drawer (NavigationDrawer), sidebar (when confused with a drawer)
 
-**外观模式（Appearance）**:
-明/暗/跟随系统的主题选择（应用设置中显示为「深浅色切换」）；实际生效值以 `AppSettingsStore.isDarkEffective()` 为唯一事实源。复古玻璃固定深色、白雾玻璃固定浅色内容，两档都置灰该设置。
-_Avoid_: 深色模式（仅指其一）
+**Appearance Mode (外观模式, Appearance)**:
+The light/dark/follow-system theme choice (shown in the app settings as "Light/dark mode" (深浅色切换)); the effective value has `AppSettingsStore.isDarkEffective()` as its single source of truth. Retro glass fixes dark and white mist glass fixes light content, and both tiers grey out this setting.
+_Avoid_: dark mode (when meaning only one of them)
 
-**应用圆角（App Corner Radius）**:
-卡片、条目、弹窗与抽屉默认共用的圆角数值，适用于默认外观、复古玻璃和白雾玻璃。
-_Avoid_: 组件圆角、卡片圆角（仅指其一）
+**App Corner Radius (应用圆角)**:
+The corner radius value shared by default by cards, items, popups, and drawers, applicable to the default appearance, retro glass, and white mist glass.
+_Avoid_: component corner radius, card corner radius (when meaning only one of them)
 
-**游戏卡片单独圆角（Custom Game Card Corner Radius）**:
-游戏页瀑布、网格和封面流卡片共用的独立圆角。此设置默认关闭，关闭时三种卡片跟随应用圆角。
+**Custom Game Card Corner Radius (游戏卡片单独圆角)**:
+The independent corner radius shared by the waterfall, grid, and cover flow cards on the games page. This setting is off by default, and when it is off the three card types follow the app corner radius.
 
-**每行卡片数（Cards per Row）**:
-游戏页「网格」和「瀑布」共用的列数设置，窄屏与宽屏分别保存。「列表」（封面流）不使用此设置。
+**Cards per Row (每行卡片数)**:
+The column-count setting shared by "Grid" (网格) and "Waterfall" (瀑布) on the games page, saved separately for narrow and wide screens. "List" (列表) (cover flow) does not use this setting.
 
-**背景粒子（Floating Particles）**:
-默认外观风格页面背景上随色调轮盘换色的装饰图形，可选择「气泡上升」或「按键瀑布」。
-_Avoid_: 动态壁纸、粒子特效（仅指本背景）
+**Floating Particles (背景粒子)**:
+The decorative graphics on the default appearance style's page background that change colour with the hue wheel, offering "Rising bubbles" (气泡上升) or "Button waterfall" (按键瀑布).
+_Avoid_: live wallpaper, particle effects (when meaning only this background)
 
-**气泡上升（Rising Bubbles）**:
-圆形光点缓慢向上漂浮的背景粒子样式，为默认选项。
+**Rising Bubbles (气泡上升)**:
+A background particle style in which round light dots drift slowly upwards; it is the default option.
 
-**按键瀑布（Button Waterfall）**:
-三角、圆形、方块与十字形手柄按键图案向下飘落的背景粒子样式。
+**Button Waterfall (按键瀑布)**:
+A background particle style in which triangle, circle, square, and cross gamepad button shapes drift downwards.
 
-**三语言支持**:
-zh / ja / en 三套 `strings.xml` 由工具强制键值一致（`checkHardcodedUiStrings`），禁止 Kotlin 源码硬编码 CJK 文案。
-_Avoid_: 多语言、国际化（本项目专指三语言硬一致）
+**Three-Language Support (三语言支持)**:
+The three `strings.xml` sets for zh / ja / en are forced to have identical keys and values by tooling (`checkHardcodedUiStrings`), and hard-coding CJK copy in Kotlin sources is forbidden.
+_Avoid_: multilingual, internationalisation (this project means exactly the hard three-language consistency)
 
-**引擎版本选项（Version Options）**:
-引擎设置中的版本下拉项，以 `id → 显示名` 列表（auto + 具体版本）提供；跳转页/弹窗共用同一数据源保证同序。
-_Avoid_: 版本列表（与弹窗条目混淆时）
+**Version Options (引擎版本选项)**:
+The version dropdown items in the engine settings, provided as an `id → display name` list (auto + concrete versions); the jump page/popup share the same data source to guarantee the same order.
+_Avoid_: version list (when confused with popup items)
 
-## 封面
+## Covers
 
-**封面来源（Cover Source）**:
-获取封面的数据源（VNDB / 未萌NextMoe / Hikarinagi / Bangumi / Steam / Local / Custom），可自定义顺序与来源凭据；其中 Hikarinagi、Bangumi、未萌NextMoe 支持网页授权（Bangumi 亦支持个人访问令牌，未萌NextMoe 目录封面亦可匿名无登录读取），VNDB 支持可选个人访问令牌。
-_Avoid_: 图源、壁纸源
+**Cover Source (封面来源)**:
+The data sources for obtaining covers (VNDB / 未萌NextMoe / Hikarinagi / Bangumi / Steam / Local / Custom), with a customisable order and source credentials; Hikarinagi, Bangumi, and 未萌NextMoe support web authorisation (Bangumi also supports a personal access token, and 未萌NextMoe directory covers can also be read anonymously without login), while VNDB supports an optional personal access token.
+_Avoid_: image source, wallpaper source
 
-**封面抓取（Cover Scraping）**:
-为游戏库批量或按需获取封面元数据的流程；以既有的手工条目绑定为先，仅在绑定缺失时以刮削结果补全。
-_Avoid_: 下载封面、封面更新
+**Cover Scraping (封面抓取)**:
+The flow that obtains cover metadata for the game library in bulk or on demand; existing manual entry bindings take priority, and only when a binding is missing is it completed from scraping results.
+_Avoid_: download cover, cover update
 
-**手动绑定（Bind Candidate）**:
-用户从候选搜索结果中选择并确认某作品为游戏关联封面与远端条目的动作；按来源携带对应作品标识与元数据标题。
-_Avoid_: 选封面、替换
+**Manual Binding (手动绑定, Bind Candidate)**:
+The action in which the user selects a work from the candidate search results and confirms that it associates covers and a remote entry with the game; it carries the corresponding work identifier and metadata title per source.
+_Avoid_: pick cover, replace
 
-**两级封面选择（Cover Drill-down）**:
-部分来源（未萌NextMoe）一个作品有多张封面时，先在作品候选列表选中作品、再从可获取的封面中挑选的流程；不支持该流程的来源点选候选即直接绑定。
-_Avoid_: 二段选择、多图选择
+**Cover Drill-down (两级封面选择)**:
+The flow, for sources where one work has several covers (未萌NextMoe), of first selecting the work in the work candidate list and then choosing from the available covers; for sources that do not support this flow, tapping a candidate binds it directly.
+_Avoid_: two-stage selection, multi-image selection
 
-## 游玩状态
+## Play Status
 
-**条目绑定（Entry Binding）**:
-把游戏库条目关联到远端作品条目的持久化关系（覆盖 VNDB / Bangumi / Hikarinagi / 未萌NextMoe）。手工绑定由用户搜索后显式确认；批量刮削仅在对应来源尚无绑定时按首条命中自动补全。
-_Avoid_: 关联、绑定（泛指 UI 控件绑定）
+**Entry Binding (条目绑定)**:
+The persisted relationship that associates a game library entry with a remote work entry (covering VNDB / Bangumi / Hikarinagi / 未萌NextMoe). A manual binding is explicitly confirmed by the user after searching; a bulk scrape fills it automatically from the first hit only when the corresponding source has no binding yet.
+_Avoid_: association, binding (in the general sense of UI control binding)
 
-**游玩状态（同步）（Play Status Sync）**:
-用户手动触发的远端游玩状态操作：对 VNDB、Hikarinagi、未萌NextMoe 与 Bangumi 四源均支持远端状态回读与显式写入（Bangumi 经 `GET /v0/users/{username}/collections/{subject_id}` 单条收藏读回，404 归一「未收藏」，读 401/403 与写路径分位处理；条目绑定四源共用）。
-_Avoid_: 进度同步（各站均无逐章进度概念）、成就同步
+**Play Status Sync (游玩状态同步)**:
+The remote play-status operation the user triggers manually: for all four sources VNDB, Hikarinagi, 未萌NextMoe, and Bangumi it supports reading the remote status back and writing it explicitly (Bangumi reads a single collection back through `GET /v0/users/{username}/collections/{subject_id}`, normalising 404 to "not collected" (未收藏), and handles read 401/403 and the write path separately; entry binding is shared by the four sources).
+_Avoid_: progress sync (no site has a per-chapter progress concept), achievement sync
 
-**封面缓存（CoverImageCache / CoverThumbnailLoader）**:
-保存已获取的封面文件和已解码的缩略图，供游戏卡片重复使用。
-_Avoid_: 图片加载器（通用概念不入表）
+**Cover Cache (封面缓存, CoverImageCache / CoverThumbnailLoader)**:
+Stores the obtained cover files and the decoded thumbnails for reuse by game cards.
+_Avoid_: image loader (a generic concept, not listed here)
 
-## 存档与数据
+## Saves and Data
 
-**存档位置解析（Save Location）**:
-按「引擎家族 + 单游戏 scoped 开关 + 可用性回退」解析游戏存档目录的规则（GameSaveManager.resolveSaveLocation）。
-_Avoid_: 存档路径
+**Save Location Resolution (存档位置解析, Save Location)**:
+The rule that resolves the game save directory by "engine family + per-game scoped switch + availability fallback" (GameSaveManager.resolveSaveLocation).
+_Avoid_: save path
 
-**SD 强制镜像存档（Mirror-Forced Save）**:
-可移动存储上的 Kirikiri 游戏将存档固定在应用专属 SAF 镜像目录，独立存档开关不改变位置，游戏目录内手动放置的存档须经存档管理导入。此处镜像指源游戏文件的 SAF 镜像目录，与「存档镜像（Save Mirror，ZIP 导入导出）」不同，用户可见文案使用「SAF 镜像目录」限定语境。
-_Avoid_: SD 卡存档互通、自动迁移、ZIP 存档镜像
+**Mirror-Forced Save (SD 强制镜像存档)**:
+Kirikiri games on removable storage have their saves fixed in the app-exclusive SAF mirror directory, the independent save switch does not change the location, and saves placed manually in the game directory must be imported through save management. Here mirror means the SAF mirror directory of the source game files and differs from "Save Mirror (存档镜像, ZIP import/export)", and user-visible copy uses "SAF mirror directory" (SAF 镜像目录) to delimit the context.
+_Avoid_: SD card save interop, automatic migration, ZIP save mirror
 
-**存档镜像（Save Mirror）**:
-将游戏存档目录导出 / 导入为 zip 的备份能力（exportToZip / importFromZip），含文件数与体积上限保护。
-_Avoid_: 备份
+**Save Mirror (存档镜像)**:
+The backup capability that exports / imports the game save directory as a zip (exportToZip / importFromZip), including file-count and size upper-bound protection.
+_Avoid_: backup
 
-**标准存档格式 / Tyranor 存档格式（RPG Maker MV/MZ）**:
-同一份存档内容的两种文件名形态：标准格式（JoiPlay/PC 兼容，`global|config|fileN` + `.rpgsave`/`.rmmzsave`）与 Tyranor 格式。MV 的 Tyranor 格式为引擎确定性哈希名 `key_<sha256(键)>.bin`（键如 `RPG File3`）；legacy 名 `RPG FileN.bin` 引擎读取时优先但仍兼容。MZ 的键为纯 ASCII（`fileN`），引擎固定读写 `fileN.bin`，**不能**用哈希名。二者内容字节级一致、仅文件名不同；哈希名键空间有限，导出可反解回标准名。
-_Avoid_: 编码
+**Standard Save Format / Tyranor Save Format (标准存档格式 / Tyranor 存档格式, RPG Maker MV/MZ)**:
+The two file-name forms of the same save content: the standard format (JoiPlay/PC compatible, `global|config|fileN` + `.rpgsave`/`.rmmzsave`) and the Tyranor format. For MV the Tyranor format is the engine-deterministic hash name `key_<sha256(key)>.bin` (keys such as `RPG File3`); legacy names `RPG FileN.bin` are read first by the engine but still supported. For MZ the keys are pure ASCII (`fileN`), the engine always reads and writes `fileN.bin`, and hash names **must not** be used. The two are byte-identical in content and differ only in file name; the hash-name key space is limited, so an export can be reversed back to the standard name.
+_Avoid_: encoding
 
-**存档格式转化（RPG Maker MV/MZ）**:
-启动 MV/MZ 时若在**引擎生效的存档目录**（独立存档关闭为 `<游戏根>/savedata`，开启为应用外部目录，与 engine 宿主 resolveSaveDirectory 同源；另兼容历史 `Savedata/`）检测到标准格式存档，询问用户后按文件名映射纯改名（不重编码）为 Tyranor 格式并写回生效目录；目标已存在则跳过不覆盖，源文件移入其所在目录的 `original/` 留底，不可反解的哈希存档保留原名。仅在应用层实现（engine 存档读写不变）。
-_Avoid_: 转码、迁移（迁移专指目录位置变更）、写死 `<游戏根>/savedata`（独立存档默认开启，写死会让功能在默认配置下失效）
+**Save Format Conversion (存档格式转化, RPG Maker MV/MZ)**:
+When MV/MZ launches, if a standard-format save is detected in the **engine-effective save directory** (the independent save switch off means `<game root>/savedata` and on means the app external directory, from the same source as the engine host's resolveSaveDirectory; historical `Savedata/` is also supported), the user is asked and then, by file-name mapping, purely renamed (not re-encoded) to the Tyranor format and written back to the effective directory; if the target already exists it is skipped and not overwritten, the source file is moved into `original/` in its own directory as a record, and hash saves that cannot be reversed keep their original names. Implemented in the app layer only (engine save reads and writes are unchanged).
+_Avoid_: transcoding, migration (migration means only a directory location change), hard-coding `<game root>/savedata` (the independent save switch is on by default, and hard-coding would break the feature under the default configuration)
 
-**存档互通（Save Interop）**:
-开启后 MV/MZ 的存档在「标准侧 `<内容根>/save`」与「Tyranor 侧生效存档目录」（独立存档开关决定，检测/转化/同步三处同源）间双向自动同步：启动前与回到前台各同步一次（退出后 500ms 强杀进程、无回调，故以前台兜底并等待会话进程退出）。标准侧兼容 `save` / `Save` 两种拼写（同槽位内容一致视为等价副本，不一致把未选中副本隔离进 `deleted/`）；导入压缩包会剥掉外层文件夹包装。逐槽位较新者胜，mtime 相同须内容哈希一致才跳过；Tyranor 侧已删除的槽位把标准侧对应文件移入 `<标准侧>/deleted/`；标准侧缺失则重新导出。以应用私有同步清单区分「新建」与「已删除」，清单损坏即中止同步（不做任何文件改动）。由全局/单游戏开关控制，默认关。
-_Avoid_: 备份（与存档镜像不同）
+**Save Interop (存档互通)**:
+When enabled, MV/MZ saves sync bidirectionally and automatically between "the standard side `<content root>/save`" and "the Tyranor side's effective save directory" (decided by the independent save switch, with detection/conversion/sync all from the same source): once before launch and once on returning to the foreground (after exit the process is force-killed 500ms later with no callback, hence the foreground fallback and the wait for the session process to exit). The standard side accepts both `save` / `Save` spellings (identical slot content counts as an equivalent copy, and inconsistent unselected copies are isolated into `deleted/`); importing an archive strips the outer folder wrapper. Per slot the newer one wins, and when mtime is equal the content hashes must match for it to be skipped; a slot deleted on the Tyranor side moves the corresponding standard-side file into `<standard side>/deleted/`; a missing standard side is re-exported. An app-private sync manifest distinguishes "created" from "deleted", and a corrupt manifest aborts sync (no file is changed). Controlled by a global/per-game switch, off by default.
+_Avoid_: backup (different from save mirror)
 
-**存档版本（Save Version）**:
-存档同步（WebDAV）中由条目相对路径与内容字节唯一标识的不可变存档内容。
-_Avoid_: 存档备份（指存档镜像）、快照（泛指）
+**Save Version (存档版本)**:
+The immutable save content in save sync (WebDAV) that is uniquely identified by the entry's relative path and the content bytes.
+_Avoid_: save backup (meaning save mirror), snapshot (in the general sense)
 
-**待处理版本激活（Pending Save Activation）**:
-用户已明确选定、但切换结果尚未完整确认的存档版本激活；它保留该次选择的恢复状态，避免中断后丢失用户意图。
-_Avoid_: 临时版本、未完成同步
+**Pending Save Activation (待处理版本激活)**:
+A save version activation the user has explicitly chosen but whose switch result is not yet fully confirmed; it keeps the restore state of that choice so that the user's intent is not lost after an interruption.
+_Avoid_: temporary version, unfinished sync
 
-**存档同步（WebDAV）**:
-通过 WebDAV 在不同设备间上传存档版本，并仅拉取每个游戏当前最新的云端版本；当前活动存档只在用户明确激活本地版本后切换。YURIS 的外置 Winlator 运行保护持续到用户在存档管理中明确确认游戏已退出，返回前台或重建主进程不作为退出证据。
-_Avoid_: 互通（专指 MV/MZ 本机两侧）、云备份、云同步（泛称）
+**Save Sync (存档同步, WebDAV)**:
+Uploads save versions across devices through WebDAV and pulls only each game's current latest cloud version; the current active save switches only after the user explicitly activates a local version. The external Winlator run protection for YURIS lasts until the user explicitly confirms in save management that the game has exited, and returning to the foreground or recreating the main process is not evidence of exit.
+_Avoid_: interop (means only the two sides of MV/MZ on-device), cloud backup, cloud sync (generic)
 
-**同步身份（Sync Identity）**:
-把不同设备上的同一条游戏记录关联到同一云端目录的标识规则；存档管理页显示为「云端游戏标识」。
-_Avoid_: 游戏 ID、跨设备 ID
+**Sync Identity (同步身份)**:
+The identity rule that associates the same game record on different devices with the same cloud directory; the save management page shows it as "Cloud game identity" (云端游戏标识).
+_Avoid_: game ID, cross-device ID
 
-**云端保留上限（Cloud Retention）**:
-存档同步（WebDAV）中按游戏限制云端存档版本数量的全局设置值。
-_Avoid_: 配额、全局限额
+**Cloud Retention (云端保留上限)**:
+The global setting value that limits the number of cloud save versions per game in save sync (WebDAV).
+_Avoid_: quota, global limit
 
-## 输入重映射
+## Input Remapping
 
-**输入重映射（Input Remap）**:
-engine 模块 `com.core.input` 下的统一输入组件：把虚拟按键 / 物理手柄 /（后续）物理键盘等输入源归一为 canonical 键位空间（键盘段=Android keycode、1000 段=鼠标键、2000 段=功能动作），再经每宿主一份的 `InputSink` 注入目标引擎。Web 系宿主经 `InputRemapController.installWeb` 装配，取代原 `__touch_pad.js` 注入实现（该资产已删除）。
-_Avoid_: 触屏手柄（旧称，指已下线的 JS 实现）、虚拟键盘（指按键层外观时用「虚拟按键」）
+**Input Remap (输入重映射)**:
+The unified input component under the engine module `com.core.input`: it normalises input sources such as the virtual pad / physical gamepad / (later) physical keyboard into a canonical key space (keyboard segment = Android keycode, 1000 segment = mouse buttons, 2000 segment = functional actions) and then injects them into the target engine through one `InputSink` per host. Web-based hosts are wired up through `InputRemapController.installWeb`, replacing the original `__touch_pad.js` injection implementation (that asset has been deleted).
+_Avoid_: touch pad (the old name, meaning the retired JS implementation), virtual keyboard (use "Virtual pad" (虚拟按键) when meaning the pad layer's appearance)
 
-**虚拟按键（Virtual Pad）**:
-叠加在游戏画面上的原生按键层（`VirtualPadView` 自绘 View）：按当前**按键方案**渲染按钮与方向控件，负责命中、按下态与编辑模式（拖拽 / 缩放 / 增删 / 改键 / 显隐），编辑 UI 亦为原生实现（`VirtualPadEditPanel`）。悬浮球点按切换显隐、长按进入编辑。
-_Avoid_: 软键盘、IME、游戏自带按键
+**Virtual Pad (虚拟按键)**:
+The native pad layer overlaid on the game picture (`VirtualPadView`, a custom-drawn View): it renders buttons and direction controls according to the current **pad profile**, and handles hit testing, pressed states, and edit mode (drag / scale / add or remove / rebind / show or hide), with the edit UI also natively implemented (`VirtualPadEditPanel`). Tapping the floating ball toggles visibility and a long press enters editing.
+_Avoid_: soft keyboard, IME, game's own buttons
 
-**按键方案（PadProfile）**:
-一套虚拟按键布局（按钮列表 + 方向控件配置），文件存于 `<filesDir>/input/profiles/<id>.json`，游戏内编辑与设置页共用；坐标按全视口归一化（0..1，允许 -0.1..1.1 出界摆放），`size` 取屏幕短边比例。方案目录全 App 共享，因此旧触屏手柄的迁移产物用 `migrated-<游戏作用域>-*` 独立命名并按游戏写单游戏覆盖指向它；`default` 为内置方案（可编辑、不可删除）。
-_Avoid_: 布局文件、preset（预设为旧实现术语）
+**Pad Profile (按键方案, PadProfile)**:
+One virtual pad layout (button list + direction control configuration), stored in `<filesDir>/input/profiles/<id>.json` and shared by in-game editing and the settings page; coordinates are normalised to the full viewport (0..1, with out-of-bounds placement allowed from -0.1..1.1), and `size` is a ratio of the screen's short edge. The profile directory is shared app-wide, so migration output from the old touch pad is named separately as `migrated-<game scope>-*` and pointed to by a per-game override written for that game; `default` is a built-in profile (editable, not deletable).
+_Avoid_: layout file, preset (preset is an old implementation term)
 
-**手柄映射（GamepadMap）**:
-物理手柄 16 个逻辑按键（A/B/X/Y、START/SELECT、L1/R1、L2/R2、L3/R3、D-Pad 四向）与双摇杆四方向仿真 → 多键位输出（可含鼠标键）的映射表，文件存于 `<filesDir>/input/gamepad_map.json`；摇杆仿真带死区与滞回，`autoKeep` 为「按下保持」（再按一次释放）。宿主把事件交给 `InputRouter`，命中映射即消费。
-_Avoid_: 控制器、JoyKey
+**Gamepad Map (手柄映射, GamepadMap)**:
+The mapping table from the physical gamepad's 16 logical buttons (A/B/X/Y, START/SELECT, L1/R1, L2/R2, L3/R3, the four D-Pad directions) and the four-direction emulation of the two sticks → multi-key output (which may include mouse buttons), stored in `<filesDir>/input/gamepad_map.json`; stick emulation has a dead zone and hysteresis, and `autoKeep` means "hold while pressed" (press again to release). The host hands events to `InputRouter`, and a hit mapping is consumed.
+_Avoid_: controller, JoyKey
 
-**输入开关（input_pad_enabled / input_gamepad_enabled / input_profile_id）**:
-虚拟按键、手柄映射与方案选择的全局/单游戏设置键：全局存 `tyranor_prefs`，单游戏覆盖存 `game_overrides` blob 同名字段（缺失=跟随全局）。「三处字面量锚定」只适用于这三**个**键（engine `InputConfigStore` 的 3 个 `KEY_*`、`EngineSettingsStore` / `PerGameSettingsStore`、`GameOverridePartitions`）；迁移标记 `input_legacy_migrated` 只在 app 侧定义。虚拟按键的全局默认按引擎分档（未显式设置时 MV/MZ 开、Tyrano/VN/WebOther 关），手柄映射默认对所有 Web 宿主开启。详见 `docs/输入重映射与手柄映射方案.md`。
-_Avoid_: 触屏设置、按键开关
+**Input Switches (输入开关, input_pad_enabled / input_gamepad_enabled / input_profile_id)**:
+The global/per-game setting keys for the virtual pad, gamepad mapping, and profile selection: global values are stored in `tyranor_prefs`, and per-game overrides are stored as same-named fields in the `game_overrides` blob (absent = follow global). The "three-place literal anchoring" applies only to these three **keys** (the 3 `KEY_*` in the engine `InputConfigStore`, `EngineSettingsStore` / `PerGameSettingsStore`, and `GameOverridePartitions`); the migration marker `input_legacy_migrated` is defined only on the app side. The global default of the virtual pad is tiered by engine (MV/MZ on, Tyrano/VN/WebOther off when not explicitly set), and gamepad mapping is on by default for all Web hosts. See `docs/输入重映射与手柄映射方案.md` for details.
+_Avoid_: touch settings, button switches
 
-## 拆封包
+## Archive Unpack / Pack
 
-**拆封包（Archive Unpack / Pack）**:
-设置内独立工具页（`ui/archive`）：扫描所选目录下的 XP3 封包、主从预览条目并整体解包到归档同名文件夹（同名拒绝，不自动改名）；封包把所选目录压成同级同名 `.xp3`（0=明文存放，1–9 zlib 等级）。Rust 实现（`engine/rust`），与 Artemis 启动链的 `ArtemisPfsUnpacker`（仅启动补丁，纯 Kotlin）互不依赖。
-_Avoid_: 解压（系统压缩包语义）、打包
+**Archive Unpack / Pack (拆封包)**:
+A standalone tool page in settings (`ui/archive`): it scans the XP3 archives under the selected directory, previews entries as a master/detail list, and unpacks the whole archive into a folder of the same name (a same name is refused, with no automatic renaming); packing compresses the selected directory into a same-named `.xp3` beside it (0 = stored plaintext, 1 to 9 = zlib level). The Rust implementation (`engine/rust`) and the `ArtemisPfsUnpacker` in the Artemis launch chain (launch patch only, pure Kotlin) do not depend on each other.
+_Avoid_: unzip (system archive semantics), packaging
 
-**归档扫描（ArchiveScanner）**:
-拆封包页对所选目录树的递归 XP3 探测：仅按扩展名 `.xp3` 判定，深度与数量有上限；真实路径优先（safUriToPath），映射失败退 DocumentFile 遍历。
-_Avoid_: 游戏扫描（EngineScanner 语义）
+**Archive Scan (归档扫描, ArchiveScanner)**:
+The recursive XP3 probe of the selected directory tree on the unpack/repack page: decided only by the `.xp3` extension, with upper bounds on depth and count; a real path is preferred (safUriToPath), and on mapping failure it falls back to a DocumentFile traversal.
+_Avoid_: game scan (EngineScanner semantics)
 
-**归档暂存（ArchiveStaging）**:
-SAF `content://` 无法映射真实路径时，把输入拷入 `cacheDir/archive_staging` 中转、解包产物再写回目录树的桥接机制；页首清一次陈旧暂存。
-_Avoid_: 缓存（泛化）
+**Archive Staging (归档暂存, ArchiveStaging)**:
+The bridging mechanism that, when a SAF `content://` cannot be mapped to a real path, copies the input into `cacheDir/archive_staging` as an intermediary and then writes the unpacked output back into the directory tree; stale staging is cleared once at the top of the page.
+_Avoid_: cache (generic)
 
-**KSD mode-2 隐性解码**:
-XP3 小条目解包时顺带解开 Kirikiri KSD mode-2 内层包裹（`FE FE 02 FF FE` 头），使导出脚本文本可直接编辑；krkrsdl3 引擎 TextStream 原生支持该包裹，解开与否不影响游戏运行，无独立入口。
-_Avoid_: KSD 解包功能（不存在独立功能）
+**KSD mode-2 Implicit Decoding (KSD mode-2 隐性解码)**:
+When unpacking small XP3 entries it also unwraps the inner Kirikiri KSD mode-2 wrapper (`FE FE 02 FF FE` header) so that exported script text can be edited directly; the krkrsdl3 engine TextStream natively supports that wrapper, so unwrapping or not does not affect running the game, and there is no separate entry.
+_Avoid_: KSD unpack feature (no such standalone feature)
 
-## 界面规范
+## UI Conventions
 
-**性能分析器**:
-可置于顶部或底部居中的单行浮层，显示输入与最终显示尺寸，滤镜简称和倍率置于按类别固定配色的占比条，默认后级缩放以相连的 Resize 灰色色卡呈现，数据按选定的预设间隔刷新；仅统计 GPU 用时，GPU 测量不可用时保留未取得数据的状态。
-_Avoid_: 调试数据（指尺寸与接入状态诊断时）、CPU 耗时冒充 GPU 耗时
+**Performance Profiler (性能分析器)**:
+A single-line floating layer that can be placed at the top or centred at the bottom, showing the input and final display sizes; the filter short names and scale factors sit in proportion bars with fixed colours per category, the default post-stage scaling is shown as a connected grey Resize swatch, and the data refreshes at the selected preset interval; it counts GPU time only, and when GPU measurement is unavailable it keeps the state of having no data.
+_Avoid_: debug data (when meaning size and integration-state diagnostics), passing CPU time off as GPU time
 
-**功能跳转条目（AppNavItem）**:
-统一的「功能跳转列」组件（左侧图标 + 标题/摘要 + 右箭头），禁止手写 Row/Column 拼装；页面条目容器用 NavWhite（灰底白卡），弹窗内条目传 DialogItemSurface（与弹窗背景反色，玻璃风格下为亮玻璃面）。
-_Avoid_: ListItem、手写条目
+**Navigation Item (功能跳转条目, AppNavItem)**:
+The unified "feature navigation row" component (left icon + title/summary + right arrow), and hand-built Row/Column assembly is forbidden; page item containers use NavWhite (grey background, white card), and items inside popups pass DialogItemSurface (inverse to the popup background, a bright glass surface under the glass styles).
+_Avoid_: ListItem, hand-written item
 
-**二级字号规范**:
-条目正文用 bodyMedium（小字号），标题用 titleMedium Bold（标题字号）；QuickLaunchCard 游戏名因带背景封面与暗色蒙层豁免，用 titleLarge Bold。
-_Avoid_: 随意字号、item 用 title
+**Secondary Type Scale (二级字号规范)**:
+Item body text uses bodyMedium (small size) and titles use titleMedium Bold (title size); the QuickLaunchCard game name is exempt because it has a background cover and a dark scrim, and uses titleLarge Bold.
+_Avoid_: arbitrary font sizes, item using title
 
-**标签栏（SlidingTabRow）**:
-横向单选标签栏的统一组件，支持等分宽度与内容宽度横向滚动两种形态，并以独立背景指示器标识选中项。引擎页所有外观风格均使用该组件；新增标签/分类栏必须复用。
-_Avoid_: 手写指示器、自拼 TabRow
+**Tab Row (标签栏, SlidingTabRow)**:
+The unified component for a horizontal single-select tab bar, supporting both equal-width and content-width horizontal scrolling forms and marking the selected item with a separate background indicator. All appearance styles on the engine page use this component; new tab/category rows must reuse it.
+_Avoid_: hand-written indicator, self-assembled TabRow
 
-**液态玻璃导航（LiquidGlassNavigationBar）**:
-悬浮于内容之上、采样页面内容做背景模糊的圆角导航形态（Android 12+，通过 backdrop 录制内容层）；为「液态玻璃 · 经典」档。
-_Avoid_: 毛玻璃、透明导航
+**Liquid Glass Navigation (液态玻璃导航, LiquidGlassNavigationBar)**:
+A rounded navigation form floating above the content that samples the page content for background blur (Android 12+, recording the content layer through backdrop); it is the "Liquid glass · Classic" (液态玻璃 · 经典) tier.
+_Avoid_: frosted glass, transparent navigation
 
-**液态玻璃 · 透镜（Liquid Glass · Lens）**:
-导航样式的第三档（旧称「液态玻璃增强」）：`ui/common/glass/` 下为本样式**独立实现**的三层采样 + 折射透镜 + 按压拖动，光学 / 运动参数经本项目实测调校后固化于 `GlassBottomBarSpec`；Android 13 以下不提供该选项，读取到该值时归一化为「液态玻璃 · 经典」。
-_Avoid_: 液态玻璃 2.0、增强玻璃
+**Liquid Glass · Lens (液态玻璃 · 透镜)**:
+The third tier of the nav style (formerly "Liquid glass enhanced" (液态玻璃增强)): `ui/common/glass/` holds the **independent implementation** of this style, with three-layer sampling + a refracting lens + press-and-drag, and the optical / motion parameters were tuned from real measurements in this project and then fixed in `GlassBottomBarSpec`; the option is not offered below Android 13, and when that value is read it is normalised to "Liquid glass · Classic" (液态玻璃 · 经典).
+_Avoid_: Liquid glass 2.0, enhanced glass
 
-**悬浮按钮导航（Floating Button Nav）**:
-以可拖动的圆形液态玻璃按钮沿圆弧展开导航项的样式，当前暂时停用。
-_Avoid_: FAB 导航、悬浮菜单
+**Floating Button Nav (悬浮按钮导航)**:
+A style in which a draggable round liquid glass button unfolds the navigation items along an arc; it is currently disabled for the time being.
+_Avoid_: FAB navigation, floating menu
 
-**主界面常驻组合**:
-主界面可见 Tab（首页 / 游戏 / 引擎 / 工具 / 设置；关闭「显示首页」后为四页）在切换期间保留各自组合与列表状态的常驻宿主策略。
-_Avoid_: 懒加载页、Fragment
+**Main Screen Resident Compositions (主界面常驻组合)**:
+The resident host strategy in which the main screen's visible tabs (Home / Games / Engines / Tools / Settings; four pages after "Show home page" (显示首页) is turned off) each keep their composition and list state during switching.
+_Avoid_: lazily loaded page, Fragment
 
-**界面动效**:
-全应用统一、无可选档位的一套界面视觉反馈与过渡体系。
-_Avoid_: 性能模式、渲染模式、增强 / 普通档（已取消）、开启动画 / 关闭动画
+**UI Motion (界面动效)**:
+One app-wide system of UI visual feedback and transitions, with no optional tiers.
+_Avoid_: performance mode, render mode, enhanced / normal tiers (cancelled), animations on / off
 
-**提示胶囊**:
-在当前可用窗口顶部居中显示的短暂应用内提示条，无可用窗口宿主时回退为系统提示。
-_Avoid_: 通知栏、系统通知
+**Hint Capsule (提示胶囊)**:
+A short in-app hint bar shown centred at the top of the currently available window, falling back to a system hint when there is no available window host.
+_Avoid_: notification bar, system notification
 
-**首页样式（Home Style）**:
-首页的两种形态：「默认」（最近打开 + 快捷启动）与「网页」（内置 WebView 展示用户所选地址：预设鲲Gal、一起萌、小鸟游或自定义）。由应用设置切换、即时生效；仅 http/https 在 WebView 内加载，http(s) 下载交系统浏览器，主框架非 http(s) 链接仅白名单 scheme（mailto/tel 等）交系统、其余拦截；Web 首页在首页不在前台或应用退后台时暂停 JS 与页面媒体，避免后台耗电。
-_Avoid_: 主页、起始页
+**Home Style (首页样式)**:
+The two forms of the home page: "Default" (默认) (recently opened + quick launch) and "Web" (网页) (the built-in WebView shows the address the user chose: the presets Kun Gal, Yiqi Meng, Kotori, or a custom one). Switched in the app settings and taking effect immediately; only http/https loads inside the WebView, http(s) downloads go to the system browser, and for main-frame non-http(s) links only whitelisted schemes (mailto/tel etc.) go to the system while the rest are blocked; the Web home page pauses JS and page media when the home page is not in the foreground or the app goes to the background, to avoid background battery drain.
+_Avoid_: home page, start page
 
-**档案卡（GameSheetHeader）**:
-游戏操作抽屉顶部的统一信息头部，左侧展示与列表同画法的 3:4 封面，右侧依次展示引擎名牌、游戏名与虚线分隔下的游玩统计（内置引擎为累计时长 / 上次游玩 / 最近一次，外置运行游戏为上次游玩与「外置运行，不计时」说明）。
-_Avoid_: 存档卡（易与游戏存档混淆）
+**Game Sheet Header (档案卡, GameSheetHeader)**:
+The unified information header at the top of the game action drawer: the left side shows a 3:4 cover drawn the same way as in the list, and the right side shows, in order, the engine name badge, the game name, and below a dashed divider the play statistics (for built-in engines the cumulative duration / last played / most recent, and for externally run games the last played time plus the note "External run, not timed" (外置运行, 不计时)).
+_Avoid_: save card (easily confused with a game save)
 
-## 架构约定
+## Architecture Conventions
 
-**三层架构**:
-`界面 UI 交互层（ui）→ 功能抽象层（core）→ 底层引擎层（engine）`的固定依赖方向；core 不得依赖 Compose 组件，engine 不得关心应用页面。
-_Avoid_: 平铺包、循环依赖
+**Three-Layer Architecture (三层架构)**:
+The fixed dependency direction of `UI interaction layer (ui) → feature abstraction layer (core) → underlying engine layer (engine)`; core must not depend on Compose components, and engine must not care about app pages.
+_Avoid_: flat packages, circular dependencies
 
-**统一弹窗（AppAlertDialog）**:
-UI 弹窗强制使用的组件（Material3 AlertDialog 封装），禁止直接使用原生 AlertDialog。
-_Avoid_: AlertDialog、Dialog
+**Unified Dialog (统一弹窗, AppAlertDialog)**:
+The component that UI dialogs must use (a Material3 AlertDialog wrapper); using the native AlertDialog directly is forbidden.
+_Avoid_: AlertDialog, Dialog
 
-**启动契约（LaunchContract）**:
-engine 模块定义的 App → 引擎宿主 Intent extras 键与固定取值的唯一常量源；App 侧 EngineLauncher 与引擎侧宿主 Activity 必须双侧引用，禁止裸字符串。
-_Avoid_: extras 约定、Intent 协议
+**Launch Contract (启动契约, LaunchContract)**:
+The single constant source for the App → engine host Intent extras keys and fixed values defined by the engine module; the app-side EngineLauncher and the engine-side host Activity must both reference it, and bare strings are forbidden.
+_Avoid_: extras convention, Intent protocol
 
-**启动结果（LaunchResult）**:
-引擎启动的统一 sealed 结果（Success / 类型化 Failure）；core 只给错误类型，本地化文案由 UI 层映射，异常场景用带错误码的 GameSaveException 类协议。第三方运行时模块的 `Dispatched` 只表示 Intent 已交棒，不表示游戏已进入或可运行。
-_Avoid_: 错误字符串、返回值文案
+**Launch Result (启动结果, LaunchResult)**:
+The unified sealed result of an engine launch (Success / typed Failure); core provides only the error type, the UI layer maps the localised copy, and exceptional scenarios use a GameSaveException-style protocol with error codes. `Dispatched` from a third-party runtime module only means the Intent has been handed off, not that the game has started or can run.
+_Avoid_: error strings, return value copy
 
-**页面宿主（AppScreenActivity / AppScreenScaffold）**:
-二级页面共用的界面宿主，统一页面的语言、主题、背景、系统栏与退出行为。
-_Avoid_: BaseActivity、Scaffold 壳
+**Screen Host (页面宿主, AppScreenActivity / AppScreenScaffold)**:
+The screen host shared by secondary pages, unifying the page's language, theme, background, system bars, and exit behaviour.
+_Avoid_: BaseActivity, Scaffold shell
 
-**FIFO 持久化命令队列**:
-两道串行队列：MainLibraryViewModel 的 Channel 队列串行化 UI 发起的游戏库命令（扫描/删除/搜索等），避免组合期磁盘读写与后发覆盖先发；GameLibraryRepository.writeScope 单线程写队列是所有持久化写（含 GameLibraryFacade 的同步门面写）的唯一落库串行化保证点。
-_Avoid_: 线程池、异步竞态
+**FIFO Persistence Command Queue (FIFO 持久化命令队列)**:
+Two serial queues: MainLibraryViewModel's Channel queue serialises the game library commands the UI initiates (scan/delete/search etc.), avoiding disk reads and writes during composition and later commands overwriting earlier ones; GameLibraryRepository.writeScope's single-thread write queue is the only serialisation guarantee point for all persisted writes (including GameLibraryFacade's synchronous facade writes) reaching storage.
+_Avoid_: thread pool, async race
