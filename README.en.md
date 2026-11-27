@@ -94,7 +94,7 @@ Before opening a pull request, you must read and follow the [contribution guide]
 Pull requests that do not meet it may be rejected.
 Code must match the project's overall style and must not introduce new problems.
 Before submitting, review your change with the review process described in the project's AGENTS.md.
-Obviously low-effort code will be rejected.
+Code that is obviously AI slop at a glance will be rejected.
 
 ## Architecture
 
