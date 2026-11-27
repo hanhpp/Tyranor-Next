@@ -2,6 +2,8 @@
   <img src="screenshots/index1.png" alt="Tyranor Next" width="900" />
 </p>
 
+**语言 / Language**: 中文 | [English](README.en.md)
+
 基于 **Tyranor 模拟器逆向重写** 的多引擎视觉小说（Galgame）模拟器，面向 Android 平台。具体功能与兼容边界见 [SPEC.md](SPEC.md)。
 
 iOS版本计划中...  鸿蒙设备可使用卓易通安装
